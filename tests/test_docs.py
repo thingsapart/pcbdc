@@ -5,7 +5,7 @@
 """The documents name only things that exist: files, modules and attributes, in Markdown and in the diagrams;
 and the quick reference lists exactly the methods, commands and options the code has.
 
-Every Markdown file under docs/ (and README.md, AGENTS.md, CONTRIBUTING.md, native/README.md, the pcbdc skill)
+Every Markdown file under docs/ and .agents/skills/ (and the main documents and third-party notices)
 and every SVG under docs/diagrams/ is read, and three kinds of reference are checked:
 
   paths      repository-relative paths that look like sources (python/pcbdc/...py, native/..., schema/...,
@@ -56,11 +56,14 @@ def documents():
     """The Markdown files and diagrams this test reads, repository-relative."""
     found = sorted(ROOT.glob('docs/**/*.md')) + [
         ROOT / 'README.md',
-        ROOT / '.claude/skills/pcbdc/SKILL.md',
+        ROOT / 'THIRD_PARTY_NOTICES.md',
+        ROOT / 'examples/usbc-breadboard-power-opus-55/assets/footprints/Breadboard.pretty/LICENSE.md',
         ROOT / 'AGENTS.md',
         ROOT / 'CONTRIBUTING.md',
         ROOT / 'native/README.md',
     ]
+    found += sorted(ROOT.glob('.agents/skills/**/*.md'))
+    found += sorted(ROOT.glob('LICENSES/*.md'))
     found += sorted(ROOT.glob('docs/diagrams/*.svg'))
     return [p for p in found if p.exists() and str(p.relative_to(ROOT)) not in NOT_YET_CHECKED]
 
@@ -89,6 +92,17 @@ def resolves(dotted):
 
 
 class Documents(unittest.TestCase):
+    def test_claude_skills_resolve_to_shared_skills(self):
+        definitions = sorted((ROOT / '.agents/skills').glob('*/SKILL.md'))
+        self.assertTrue(definitions)
+        for definition in definitions:
+            skill = definition.parent
+            with self.subTest(skill=skill.name):
+                alias = ROOT / '.claude/skills' / skill.name
+                self.assertTrue(alias.is_symlink())
+                self.assertFalse(alias.readlink().is_absolute())
+                self.assertEqual(alias.resolve(strict=True), skill.resolve(strict=True))
+
     def test_paths_exist(self):
         for path in documents():
             text = svg_text(path) if path.suffix == '.svg' else path.read_text()

@@ -21,7 +21,8 @@ itself, start with the [architecture guide](architecture.md).
 | [manufacturing.md](manufacturing.md) | `pcbdc export`: Gerber, drill, BOM and CPL files with a manifest; the selection database, house orientation, panels and pad-1 marks |
 | [circuit/](circuit/README.md) | circuit intent checks: quick start, guide, datasheet needs, reference |
 | [simulation.md](simulation.md) | transient and AC analysis, trace impedance and layout parasitics |
-| [../.claude/skills/pcbdc/SKILL.md](../.claude/skills/pcbdc/SKILL.md) | the working procedure for an AI coding agent |
+| [../.agents/skills/pcbdc/SKILL.md](../.agents/skills/pcbdc/SKILL.md) | the working procedure for an AI coding agent |
+| [../.agents/skills/pcbdc-new-board/SKILL.md](../.agents/skills/pcbdc-new-board/SKILL.md) | design a new board from a request |
 
 ## Changing pcbdc
 

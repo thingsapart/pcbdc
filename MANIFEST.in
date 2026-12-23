@@ -1,4 +1,5 @@
-include CMakeLists.txt CHANGELOG.md CONTRIBUTING.md
+include CMakeLists.txt CHANGELOG.md CONTRIBUTING.md THIRD_PARTY_NOTICES.md
+recursive-include LICENSES *.txt *.md
 recursive-include native *.cpp *.hpp *.h *.md
 recursive-include schema *.fbs
 recursive-include benchmarks *.json
