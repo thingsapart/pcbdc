@@ -1,0 +1,168 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+include "physical.fbs";
+namespace pcbdc.ir;
+struct RouteContext {
+  expansion_budget:ulong;
+  predicate_budget:ulong;
+  seconds:double;
+  grid_nm:long;
+  seed:ulong;
+  via_cost_nm:long;
+  expansions:ulong;
+  predicates:ulong;
+  patterns:ulong;
+  searches:ulong;
+  inherited:ulong;
+  elapsed_s:double;
+}
+table Copper {
+  a:Point;
+  b:Point;
+  width_nm:long;
+  drill_nm:long;
+  net:int = -1;
+  layers:uint;
+}
+table EvaluationMeta {
+  termination:string (required);
+  reuse_reason:string (required);
+  invalidated:ulong;
+  dirty_regions:uint;
+  invalidated_nets:[uint] (required);
+  pad_tests:ulong;
+  copper_tests:ulong;
+  workspace_bytes:ulong;
+  workspace_reused:bool;
+  access_choices:ulong;
+  access_search_nodes:ulong;
+  access_losses:ulong;
+  access_groups:uint;
+  access_groups_complete:uint;
+  access_deficits:uint;
+  access_s:double;
+  guide_key:string;
+  detail_report:string;
+  plane_access_pads:[uint];
+}
+table CheckedGroup { pads:[uint] (required); }
+table RepairContract {
+  version:ushort = 1;
+  source_physical_digest:string (required);
+  board_sha256:string (required);
+  pose_digest:string (required);
+  groups:[CheckedGroup] (required);
+  plane_copper:[Copper] (required);
+  digest:string (required);
+}
+// Package ownership is explicit snapshot state. Older copper has no owner until
+// a checked native migration proves an exact prefix partition and its contacts.
+table PackageContact {
+  pad:uint = 4294967295;
+  copper:Copper;
+  net:int = -1;
+  layers:uint;
+  terminal:uint = 4294967295;
+  usable:bool;
+}
+table PackageMigration {
+  pad:uint;
+  original:Copper (required);
+  prefix:Copper (required);
+  remainder:Copper;
+  support:Copper;
+  rooted_path:[Copper];
+}
+table PackageAlternative {
+  label:string (required);
+  remove:Copper (required);
+  add:[Copper] (required);
+  remove_more:[Copper];
+}
+table PackagePlan {
+  id:ulong;
+  components:[uint] (required);
+  terminals:[uint] (required);
+  base_owned:[Copper] (required);
+  owned:[Copper] (required);
+  contacts:[PackageContact] (required);
+  migrations:[PackageMigration] (required);
+  region_a:Point (required);
+  region_b:Point (required);
+  source_physical_digest:string (required);
+  source_board_sha256:string (required);
+  dependency_key:string (required);
+  lineage_digest:string (required);
+  generation:uint;
+  active:bool = true;
+  invalidation_reason:string (required);
+  alternatives:[PackageAlternative] (required);
+  template_targets:[uint];
+  escape_capture:bool;
+}
+table PackageProposal {
+  token:string (required);
+  plan_id:ulong;
+  alternative:uint;
+  source_physical_digest:string (required);
+  certificate_digest:string (required);
+  dependency_key:string (required);
+  ownership_digest:string (required);
+  precheck:string (required);
+}
+table PackageStore {
+  version:ushort = 1;
+  next_id:ulong = 1;
+  plans:[PackagePlan] (required);
+  proposals:[PackageProposal] (required);
+  digest:string (required);
+}
+// Exact terminal witnesses and separately owned generated channel copper.
+// Referenced legacy objects are dependencies, never implicit removal authority.
+table AccessObject { pad:uint = 4294967295; copper:Copper; }
+table AccessWitness {
+  pad:uint;
+  kind:string (required);
+  target_pad:uint = 4294967295;
+  plane:int = -1;
+  path:[AccessObject] (required);
+  channel:Copper;
+  alternatives:uint;
+}
+table AccessOwned { pad:uint; copper:Copper (required); }
+table AccessStore {
+  version:ushort = 1;
+  source_physical:string (required);
+  source_board:string (required);
+  pose_digest:string (required);
+  witnesses:[AccessWitness] (required);
+  owned:[AccessOwned] (required);
+  digest:string (required);
+  active:bool = true;
+}
+table CandidateState {
+  major:ushort = 1;
+  design_digest:string (required);
+  physical_digest:string (required);
+  poses:[Pose] (required);
+  copper:[Copper];
+  connected_pads:[uint];
+  attempted_pads:[uint];
+  roots:[uint];
+  routing_pose_digest:string;
+  routing_state_digest:string;
+  route_context:RouteContext;
+  evaluator_key:string;
+  evaluation_flags:uint;
+  evaluation_version:ushort;
+  evaluation_key:string;
+  evaluation_meta:EvaluationMeta;
+  repair_contract:RepairContract;
+  package_store:PackageStore;
+  access_store:AccessStore;
+}
+root_type CandidateState;
+file_identifier "PCST";
+file_extension "pcst";

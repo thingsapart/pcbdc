@@ -1,0 +1,5 @@
+include CMakeLists.txt CHANGELOG.md CONTRIBUTING.md
+recursive-include native *.cpp *.hpp *.h *.md
+recursive-include schema *.fbs
+recursive-include benchmarks *.json
+graft docs

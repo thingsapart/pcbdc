@@ -1,0 +1,56 @@
+cmake_minimum_required(VERSION 3.24)
+# The version is stated once, in pyproject.toml; the C ABI version is stated once, here.
+file(STRINGS ${CMAKE_CURRENT_SOURCE_DIR}/pyproject.toml PCBDC_VERSION_LINE REGEX "^version = \"[0-9]+\\.[0-9]+\\.[0-9]+\"$" LIMIT_COUNT 1)
+string(REGEX REPLACE "^version = \"([0-9.]+)\"$" "\\1" PCBDC_VERSION "${PCBDC_VERSION_LINE}")
+if(NOT PCBDC_VERSION MATCHES "^[0-9]+\\.[0-9]+\\.[0-9]+$")
+    message(FATAL_ERROR "No 'version = \"X.Y.Z\"' line found in pyproject.toml")
+endif()
+set(PCBDC_ABI_VERSION 4)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/pyproject.toml)
+project(pcbdc_native VERSION ${PCBDC_VERSION} LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+option(PCBDC_SANITIZE "Enable address/undefined behavior sanitizers" OFF)
+option(PCBDC_VERIFY_GEOMETRY "Compare channel occupancy indexing with exhaustive exact checks" OFF)
+# Dependencies (flatc and its headers, OpenSSL) are found by CMake alone: Homebrew, /usr/local, the system, or
+# -DCMAKE_PREFIX_PATH=... CMake leaves the compiler's built-in header folders off the compile line, and learns them
+# from the compiler in the environment of the first configure: with CPATH=/opt/homebrew/include, Homebrew's folder
+# counts as built in, and a build without CPATH (another shell, or the bridge, which passes jobs a short list of
+# variables) misses the FlatBuffers headers. So their folder stays on the line, unless it is /usr/include.
+find_program(FLATC flatc REQUIRED)
+find_path(FLATBUFFERS_INCLUDE_DIR flatbuffers/flatbuffers.h REQUIRED)
+if(NOT FLATBUFFERS_INCLUDE_DIR STREQUAL "/usr/include")
+    list(REMOVE_ITEM CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES ${FLATBUFFERS_INCLUDE_DIR})
+endif()
+find_package(OpenSSL REQUIRED COMPONENTS Crypto)
+set(GENERATED ${CMAKE_CURRENT_BINARY_DIR}/generated)
+add_custom_command(OUTPUT ${GENERATED}/physical_generated.h ${GENERATED}/state_generated.h ${GENERATED}/global_cache_generated.h
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${GENERATED}
+    COMMAND ${FLATC} --cpp --scoped-enums -o ${GENERATED}
+        ${CMAKE_CURRENT_SOURCE_DIR}/schema/physical.fbs ${CMAKE_CURRENT_SOURCE_DIR}/schema/state.fbs ${CMAKE_CURRENT_SOURCE_DIR}/schema/global_cache.fbs
+    DEPENDS schema/physical.fbs schema/state.fbs schema/global_cache.fbs VERBATIM)
+add_library(pcbdc_native SHARED native/database.cpp native/router.cpp native/placement.cpp native/global.cpp ${GENERATED}/physical_generated.h ${GENERATED}/state_generated.h ${GENERATED}/global_cache_generated.h)
+target_include_directories(pcbdc_native PRIVATE ${GENERATED})
+target_include_directories(pcbdc_native SYSTEM PRIVATE ${FLATBUFFERS_INCLUDE_DIR})
+target_link_libraries(pcbdc_native PRIVATE OpenSSL::Crypto)
+file(GLOB_RECURSE ENGINE_INPUTS CONFIGURE_DEPENDS native/*.cpp native/*.hpp native/*.h schema/*.fbs)
+list(APPEND ENGINE_INPUTS ${CMAKE_CURRENT_SOURCE_DIR}/CMakeLists.txt)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${ENGINE_INPUTS})
+set(ENGINE_KEY "${CMAKE_CXX_COMPILER_ID};${CMAKE_CXX_COMPILER_VERSION};${CMAKE_BUILD_TYPE};${CMAKE_CXX_FLAGS};${CMAKE_SYSTEM_PROCESSOR};${PCBDC_SANITIZE};${PCBDC_VERIFY_GEOMETRY}")
+foreach(INPUT IN LISTS ENGINE_INPUTS)
+    file(SHA256 ${INPUT} INPUT_HASH)
+    string(APPEND ENGINE_KEY ";${INPUT_HASH}")
+endforeach()
+string(SHA256 ENGINE_FINGERPRINT "${ENGINE_KEY}")
+target_compile_definitions(pcbdc_native PRIVATE PCBDC_BUILD_FINGERPRINT="${ENGINE_FINGERPRINT}" PCBDC_ABI_VERSION=${PCBDC_ABI_VERSION})
+file(GENERATE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/build-info.json CONTENT "{\"fingerprint\":\"${ENGINE_FINGERPRINT}\",\"abi\":${PCBDC_ABI_VERSION},\"compiler\":\"${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}\",\"configuration\":\"${CMAKE_BUILD_TYPE}\"}\n")
+target_compile_options(pcbdc_native PRIVATE -Wall -Wextra -Wpedantic -Werror)
+set_target_properties(pcbdc_native PROPERTIES CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
+if(PCBDC_VERIFY_GEOMETRY)
+    target_compile_definitions(pcbdc_native PRIVATE PCBDC_VERIFY_GEOMETRY=1)
+endif()
+if(PCBDC_SANITIZE)
+    target_compile_options(pcbdc_native PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(pcbdc_native PRIVATE -fsanitize=address,undefined)
+endif()

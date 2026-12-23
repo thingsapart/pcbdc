@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 700" width="1240" height="700" xml:space="preserve" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#1f2328">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#57606a"/>
+    </marker>
+    <marker id="arrowb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#b7791f"/>
+    </marker>
+    <style>
+      .title { font-size: 18px; font-weight: 600; }
+      .band  { font-size: 12px; font-weight: 600; fill: #57606a; letter-spacing: .04em; }
+      .head  { font-size: 13px; font-weight: 600; }
+      .body  { font-size: 11px; }
+      .code  { font-size: 11px; fill: #0b3d70; }
+      .note  { font-size: 10.5px; fill: #57606a; }
+      .small { font-size: 10px; fill: #57606a; }
+      .label { font-size: 10.5px; fill: #3d444d; font-style: italic; }
+      .stage { fill: #eaf2fb; stroke: #2f6fb0; }
+      .eng   { fill: #edf7ee; stroke: #3c8043; }
+      .file  { fill: #ffffff; stroke: #57606a; stroke-dasharray: 5 3; }
+      .tool  { fill: #fff8e6; stroke: #b7791f; }
+      .opt   { fill: #f6f8fa; stroke: #8c959f; }
+      .data  { fill: #ffffff; stroke: #3c8043; stroke-dasharray: 5 3; }
+      .line  { stroke: #57606a; stroke-width: 1.4; fill: none; }
+      .back  { stroke: #b7791f; stroke-width: 1.4; fill: none; stroke-dasharray: 6 3; }
+    </style>
+  </defs>
+  <rect width="1240" height="700" fill="#ffffff"/>
+  <text x="24" y="36" class="title">Python modules and import rules</text>
+  <text x="24" y="60" class="note">Modules can import from the same layer or a lower one. Arrows point to the imported module.</text>
+  <!-- 6  Entry points -->
+  <rect class="stage" x="24" y="86" width="800" height="60" rx="6"/>
+  <text x="38" y="111" class="head">6  Entry points</text>
+  <text x="38" y="131" class="note">commands and replay packages</text>
+  <text x="314" y="121" class="code">cli.py   __main__.py   __init__.py</text>
+  <!-- 5  Running a board -->
+  <rect class="stage" x="24" y="170" width="800" height="60" rx="6"/>
+  <text x="38" y="195" class="head">5  Running a board</text>
+  <text x="38" y="215" class="note">engine inputs from the design; the stage recipe; replay</text>
+  <text x="314" y="205" class="code">flow.py   lowering.py   stages.py   ffc.py   replay.py</text>
+  <path class="line" d="M204 148 L204 167" marker-end="url(#arrow)"/>
+  <!-- 4  Results -->
+  <rect class="stage" x="24" y="254" width="800" height="60" rx="6"/>
+  <text x="38" y="279" class="head">4  Results</text>
+  <text x="38" y="299" class="note">export, KiCad check, audits, files kept, pictures</text>
+  <text x="314" y="281" class="code">check.py   kicad_worker.py   audits.py   power_audit.py</text>
+  <text x="314" y="297" class="code">artifacts.py   views.py</text>
+  <path class="line" d="M204 232 L204 251" marker-end="url(#arrow)"/>
+  <!-- 3  Engine -->
+  <rect class="stage" x="24" y="338" width="800" height="60" rx="6"/>
+  <text x="38" y="363" class="head">3  Engine</text>
+  <text x="38" y="383" class="note">the only Python file that calls native code</text>
+  <text x="314" y="373" class="code">engine.py   loads the C++ library built from native/</text>
+  <path class="line" d="M204 316 L204 335" marker-end="url(#arrow)"/>
+  <!-- 2  Compile, check without layout -->
+  <rect class="stage" x="24" y="422" width="800" height="60" rx="6"/>
+  <text x="38" y="447" class="head">2  Compile, check without layout</text>
+  <text x="38" y="467" class="note">bundle, typed intent, circuit rows</text>
+  <text x="314" y="457" class="code">compiler.py   intent.py   library.py   circuit/ (15 files)</text>
+  <path class="line" d="M204 400 L204 419" marker-end="url(#arrow)"/>
+  <!-- 1  Authoring -->
+  <rect class="stage" x="24" y="506" width="800" height="60" rx="6"/>
+  <text x="38" y="531" class="head">1  Authoring</text>
+  <text x="38" y="551" class="note">what a board file calls</text>
+  <text x="314" y="541" class="code">board.py   annotations.py   components.py   functions.py   pin_plan.py</text>
+  <path class="line" d="M204 484 L204 503" marker-end="url(#arrow)"/>
+  <!-- 0  Base -->
+  <rect class="stage" x="24" y="590" width="800" height="60" rx="6"/>
+  <text x="38" y="615" class="head">0  Base</text>
+  <text x="38" y="635" class="note">physical.py, transmission.py: standard library only</text>
+  <text x="314" y="625" class="code">project.py   physical.py   transmission.py</text>
+  <path class="line" d="M204 568 L204 587" marker-end="url(#arrow)"/>
+  <text x="214" y="161" class="label">imports</text>
+  <text x="896" y="100" class="band">OPTIONAL GROUPS</text>
+  <text x="896" y="117" class="note">pcbdc works without them</text>
+  <!-- search/ -->
+  <rect class="opt" x="896" y="126" width="320" height="76" rx="6"/>
+  <text x="908" y="148" class="head">search/</text>
+  <text x="908" y="166" class="code">search.py  parameters.py</text>
+  <text x="908" y="181" class="code">seeds.py  workers.py</text>
+  <text x="908" y="196" class="note">many attempts within a budget</text>
+  <path class="line" d="M894 164 L860 164 L827 200" marker-end="url(#arrow)"/>
+  <!-- bridge/ -->
+  <rect class="opt" x="896" y="258" width="320" height="76" rx="6"/>
+  <text x="908" y="280" class="head">bridge/</text>
+  <text x="908" y="298" class="code">bridge.py  jobs.py</text>
+  <text x="908" y="313" class="code">display.py  estimates.py</text>
+  <text x="908" y="328" class="note">run jobs on another machine</text>
+  <path class="line" d="M894 296 L860 296 L827 284" marker-end="url(#arrow)"/>
+  <!-- sim/ -->
+  <rect class="opt" x="896" y="351" width="320" height="76" rx="6"/>
+  <text x="908" y="373" class="head">sim/</text>
+  <text x="908" y="391" class="code">spice.py  extract.py</text>
+  <text x="908" y="406" class="note">SPICE checks: ngspice as an outside checker,</text>
+  <text x="908" y="420" class="note">found by circuit/ through its registry</text>
+  <path class="line" d="M894 389 L860 389 L827 452" marker-end="url(#arrow)"/>
+  <!-- jlc.py -->
+  <rect class="opt" x="896" y="444" width="320" height="76" rx="6"/>
+  <text x="908" y="466" class="head">jlc.py</text>
+  <text x="908" y="484" class="code">one file</text>
+  <text x="908" y="499" class="note">JLCPCB parts index and cost</text>
+  <path class="line" d="M894 482 L860 482 L827 620" marker-end="url(#arrow)"/>
+  <text x="24" y="684" class="note">Current exceptions to these rules are listed in docs/architecture.md.</text>
+</svg>

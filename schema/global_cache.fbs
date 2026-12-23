@@ -1,0 +1,14 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+namespace pcbdc.cache;
+// Derived immutable resources only. Routing demand/history is candidate-local.
+table GlobalResources {
+  major:ushort = 1;
+  key:string (required);
+  payload_sha256:string (required);
+  owners:[ushort] (required);
+}
+root_type GlobalResources;
+file_identifier "PCGR";

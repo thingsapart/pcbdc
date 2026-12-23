@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "worker_count": 1,
+  "global": {
+    "grid_nm": 200000,
+    "seconds": 30,
+    "expansions": 100000000,
+    "connection_expansions": 1000000,
+    "iterations": 4
+  },
+  "probe": {
+    "seconds": 5,
+    "expansions": 5000,
+    "predicates": 100000,
+    "grid_nm": 100000
+  },
+  "finish": {
+    "seconds": 10,
+    "expansions": 2000000,
+    "predicates": 20000000,
+    "grid_nm": 100000
+  },
+  "feedback": {
+    "seconds": 5,
+    "expansions": 200000,
+    "predicates": 2000000,
+    "grid_nm": 100000
+  },
+  "feedback_rounds": 2,
+  "selection": "Require independent plane/rule/identity and contact-partition agreement. Reject new physical errors or more checked missing-connection records. Keep declared mechanical exceptions visible.",
+  "targets": {
+    "global_seconds": 1,
+    "global_provisional_seconds": 5,
+    "probe_seconds": 0.2
+  },
+  "limits": "Deadline/work/memory exits are partial outcomes. Do not infer timing or reliability success from incomplete coverage or zero global overflow. Global latency requires convergence, and is measured at both pitches separately."
+}

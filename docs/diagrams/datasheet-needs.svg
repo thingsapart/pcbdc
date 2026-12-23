@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 600" width="1240" height="600" xml:space="preserve" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#1f2328">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#57606a"/>
+    </marker>
+    <style>
+      .title { font-size: 18px; font-weight: 600; }
+      .band  { font-size: 12px; font-weight: 600; fill: #57606a; letter-spacing: .04em; }
+      .head  { font-size: 13px; font-weight: 600; }
+      .body  { font-size: 11px; }
+      .code  { font-size: 11px; fill: #0b3d70; }
+      .note  { font-size: 10.5px; fill: #57606a; }
+      .label { font-size: 10.5px; fill: #3d444d; font-style: italic; }
+      .stage { fill: #eaf2fb; stroke: #2f6fb0; }
+      .file  { fill: #ffffff; stroke: #57606a; stroke-dasharray: 5 3; }
+      .tool  { fill: #fff8e6; stroke: #b7791f; }
+      .opt   { fill: #f6f8fa; stroke: #8c959f; }
+      .line  { stroke: #57606a; stroke-width: 1.4; fill: none; }
+    </style>
+  </defs>
+  <rect width="1240" height="600" fill="#ffffff"/>
+  <text x="24" y="36" class="title">From datasheet requirements to board checks</text>
+  <text x="24" y="60" class="note">The device model records each need alongside the pad map. Adding the part to a board registers that need for the three checks below.</text>
+
+  <text x="24" y="92" class="band">WRITTEN ONCE</text>
+  <text x="430" y="92" class="band">ON EVERY BOARD THAT FITS THE PART</text>
+  <text x="826" y="92" class="band">DECIDED</text>
+
+  <!-- datasheet -->
+  <rect class="file" x="24" y="104" width="170" height="176" rx="6"/>
+  <text x="36" y="126" class="head">Datasheet</text>
+  <text x="36" y="145" class="body">pin table: "connect 0.1 uF</text>
+  <text x="36" y="160" class="body">from IN to GND"</text>
+  <text x="36" y="180" class="body">supply section, typical</text>
+  <text x="36" y="195" class="body">circuit, component values</text>
+  <text x="36" y="215" class="body">layout: "as close as</text>
+  <text x="36" y="230" class="body">possible to the pin"</text>
+  <text x="36" y="254" class="note">must / should: the</text>
+  <text x="36" y="268" class="note">document's own word</text>
+
+  <!-- part model -->
+  <rect class="stage" x="226" y="104" width="182" height="176" rx="6"/>
+  <text x="238" y="126" class="head">Part model</text>
+  <text x="238" y="145" class="code">Device(roles, props,</text>
+  <text x="238" y="160" class="code">  evidence)</text>
+  <text x="238" y="180" class="code">.needing(</text>
+  <text x="238" y="196" class="code">  bypass(...),</text>
+  <text x="238" y="212" class="code">  series(...),</text>
+  <text x="238" y="228" class="code">  pull(...))</text>
+  <text x="238" y="254" class="note">in Part(device=) or</text>
+  <text x="238" y="268" class="note">board.device(ref, model)</text>
+  <line class="line" x1="194" y1="192" x2="224" y2="192" marker-end="url(#arrow)"/>
+
+  <!-- declared -->
+  <rect class="stage" x="430" y="104" width="190" height="104" rx="6"/>
+  <text x="442" y="126" class="head">Declared (support.declare)</text>
+  <text x="442" y="145" class="body">one requirement per need:</text>
+  <text x="442" y="161" class="code">circuit:support:REF:NAME</text>
+  <text x="442" y="180" class="body">must: Hard, should: Soft</text>
+  <text x="442" y="197" class="note">roles resolved to REF.PAD</text>
+  <line class="line" x1="408" y1="156" x2="428" y2="156" marker-end="url(#arrow)"/>
+  <rect class="file" x="430" y="226" width="190" height="54" rx="6"/>
+  <text x="442" y="247" class="code">intent['circuit_support']</text>
+  <text x="442" y="266" class="note">plain JSON: a compiled design evaluates alike</text>
+  <line class="line" x1="525" y1="208" x2="525" y2="224" marker-end="url(#arrow)"/>
+  <text x="430" y="306" class="note">A model at the same reference without needs</text>
+  <text x="430" y="320" class="note">leaves them in place: an obligation cannot be</text>
+  <text x="430" y="334" class="note">switched off by stating another model.</text>
+
+  <!-- netlist -->
+  <rect class="stage" x="652" y="104" width="560" height="104" rx="6"/>
+  <text x="664" y="126" class="head">1. Netlist rows: source, compiled or routed design</text>
+  <text x="664" y="146" class="body">Providers come from the wiring: a fitted part of the kind between pad and return.</text>
+  <text x="664" y="161" class="body">Nets joined by a zero-ohm link (net tie, 0R) are one node. Exclusive needs are</text>
+  <text x="664" y="176" class="body">matched over the board: one capacitor serves one pin. Pulls and banks are shared.</text>
+  <text x="664" y="197" class="code">fail: none of its own, wrong value or kind;  unverified: data nobody stated</text>
+
+  <!-- compile -->
+  <rect class="stage" x="652" y="226" width="560" height="104" rx="6"/>
+  <text x="664" y="248" class="head">2. Compile: bind_support pairs slots that have within_mm</text>
+  <text x="664" y="268" class="body">First a pair the board relates itself, then the nearest by pose or cell slot.</text>
+  <text x="664" y="283" class="body">Each pair becomes a pin proximity that the placer pulls together:</text>
+  <text x="664" y="301" class="code">circuit:support:REF:NAME@PAD</text>
+  <text x="850" y="301" class="note">(the pairing is kept, so row 1 names it)</text>
+  <text x="664" y="320" class="note">A capacitor on the right net but far away passes row 1 and fails here.</text>
+
+  <!-- saved board -->
+  <rect class="tool" x="652" y="348" width="560" height="68" rx="6"/>
+  <text x="664" y="370" class="head">3. Saved board: the pin-proximity checker</text>
+  <text x="664" y="390" class="body">Pad centres of each bound pair against within_mm (fixed geometry: at compile).</text>
+  <text x="664" y="406" class="note">Pad distance only: not the copper loop, the return path or what lies under a part.</text>
+
+  <line class="line" x1="620" y1="156" x2="650" y2="156" marker-end="url(#arrow)"/>
+  <path class="line" d="M620 253 L636 253 L636 278 L650 278" marker-end="url(#arrow)"/>
+  <line class="line" x1="932" y1="330" x2="932" y2="346" marker-end="url(#arrow)"/>
+
+  <!-- verdict -->
+  <rect class="file" x="652" y="440" width="560" height="62" rx="6"/>
+  <text x="664" y="462" class="head">Verdict</text>
+  <text x="664" y="481" class="body">Hard (must) rows that do not pass block, unverified included; Soft (should) warn.</text>
+  <text x="664" y="496" class="note">Rows join the board's requirements; pcbdc check lists the blocking ones by id.</text>
+  <path class="line" d="M1222 156 L1230 156 L1230 471 L1214 471" marker-end="url(#arrow)"/>
+  <line class="line" x1="932" y1="416" x2="932" y2="438" marker-end="url(#arrow)"/>
+
+  <!-- not a need -->
+  <rect class="opt" x="24" y="440" width="596" height="132" rx="6"/>
+  <text x="36" y="462" class="head">What a need cannot say: state it another way</text>
+  <text x="36" y="482" class="body">a pin wired to a net or a role:</text>
+  <text x="240" y="482" class="code">board.expect.pin_on, levels, i2c_bus</text>
+  <text x="36" y="500" class="body">a divider, a feedback voltage, a crystal load:</text>
+  <text x="300" y="500" class="code">divider, feedback_voltage, crystal_load</text>
+  <text x="36" y="518" class="body">enable thresholds, a limit at temperature:</text>
+  <text x="300" y="518" class="code">board.circuit.mode(...)</text>
+  <text x="36" y="536" class="body">copper paths, keep-outs, orientation:</text>
+  <text x="300" y="536" class="code">Board.requirement(id, Unknown, ...)</text>
+  <text x="36" y="558" class="note">grey: outside the need; it stays visible as its own row, never as a silent pass.</text>
+</svg>

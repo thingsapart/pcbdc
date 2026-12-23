@@ -1,0 +1,715 @@
+{
+  "meta": {
+    "filename": "rp2350_fc-routing-0043-final-kicad.kicad_pro",
+    "version": 3
+  },
+  "board": {
+    "design_settings": {
+      "meta": {
+        "version": 2
+      },
+      "rules": {
+        "min_clearance": 0.1,
+        "min_track_width": 0.1,
+        "min_via_diameter": 0.45,
+        "min_through_hole_diameter": 0.2,
+        "min_hole_to_hole": 0.2,
+        "min_hole_clearance": 0.1,
+        "min_via_annular_width": 0.125,
+        "min_copper_edge_clearance": 0.2
+      },
+      "drc_exclusions": []
+    }
+  },
+  "net_settings": {
+    "meta": {
+      "version": 5
+    },
+    "classes": [
+      {
+        "name": "Default",
+        "priority": 2147483647,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-0",
+        "priority": 0,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.2,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-1",
+        "priority": 1,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.25,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-2",
+        "priority": 2,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-3",
+        "priority": 3,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-4",
+        "priority": 4,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-5",
+        "priority": 5,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-6",
+        "priority": 6,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-7",
+        "priority": 7,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-8",
+        "priority": 8,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-9",
+        "priority": 9,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-10",
+        "priority": 10,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-11",
+        "priority": 11,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-12",
+        "priority": 12,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-13",
+        "priority": 13,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-14",
+        "priority": 14,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-15",
+        "priority": 15,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-16",
+        "priority": 16,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-17",
+        "priority": 17,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-18",
+        "priority": 18,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-19",
+        "priority": 19,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-20",
+        "priority": 20,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-21",
+        "priority": 21,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-22",
+        "priority": 22,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-23",
+        "priority": 23,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-24",
+        "priority": 24,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-25",
+        "priority": 25,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-26",
+        "priority": 26,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-27",
+        "priority": 27,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-28",
+        "priority": 28,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-29",
+        "priority": 29,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-30",
+        "priority": 30,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-31",
+        "priority": 31,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-32",
+        "priority": 32,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-33",
+        "priority": 33,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-34",
+        "priority": 34,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-35",
+        "priority": 35,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-36",
+        "priority": 36,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-37",
+        "priority": 37,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-38",
+        "priority": 38,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-39",
+        "priority": 39,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-40",
+        "priority": 40,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.25,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-41",
+        "priority": 41,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-42",
+        "priority": 42,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-43",
+        "priority": 43,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.25,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-44",
+        "priority": 44,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-45",
+        "priority": 45,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-46",
+        "priority": 46,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-47",
+        "priority": 47,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.25,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-48",
+        "priority": 48,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-49",
+        "priority": 49,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.25,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-50",
+        "priority": 50,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-51",
+        "priority": 51,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.25,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-52",
+        "priority": 52,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-53",
+        "priority": 53,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-54",
+        "priority": 54,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      },
+      {
+        "name": "Net-55",
+        "priority": 55,
+        "tuning_profile": "",
+        "clearance": 0.1,
+        "track_width": 0.1,
+        "via_diameter": 0.45,
+        "via_drill": 0.2
+      }
+    ],
+    "netclass_assignments": {
+      "3V3": [
+        "Net-0"
+      ],
+      "5V": [
+        "Net-1"
+      ],
+      "BOOT": [
+        "Net-2"
+      ],
+      "CB": [
+        "Net-3"
+      ],
+      "CC1": [
+        "Net-4"
+      ],
+      "CC2": [
+        "Net-5"
+      ],
+      "CURR": [
+        "Net-6"
+      ],
+      "DM": [
+        "Net-7"
+      ],
+      "DP": [
+        "Net-8"
+      ],
+      "DVDD": [
+        "Net-9"
+      ],
+      "FB": [
+        "Net-10"
+      ],
+      "GATE": [
+        "Net-11"
+      ],
+      "GND": [
+        "Net-12"
+      ],
+      "GPS_RX": [
+        "Net-13"
+      ],
+      "GPS_TX": [
+        "Net-14"
+      ],
+      "IMU_CS": [
+        "Net-15"
+      ],
+      "IMU_INT": [
+        "Net-16"
+      ],
+      "IMU_MISO": [
+        "Net-17"
+      ],
+      "IMU_MOSI": [
+        "Net-18"
+      ],
+      "IMU_SCK": [
+        "Net-19"
+      ],
+      "LED_PWR_A": [
+        "Net-20"
+      ],
+      "LED_STAT": [
+        "Net-21"
+      ],
+      "LED_STAT_A": [
+        "Net-22"
+      ],
+      "LX": [
+        "Net-23"
+      ],
+      "M1": [
+        "Net-24"
+      ],
+      "M2": [
+        "Net-25"
+      ],
+      "M3": [
+        "Net-26"
+      ],
+      "M4": [
+        "Net-27"
+      ],
+      "QSPI_SCLK": [
+        "Net-28"
+      ],
+      "QSPI_SD0": [
+        "Net-29"
+      ],
+      "QSPI_SD1": [
+        "Net-30"
+      ],
+      "QSPI_SD2": [
+        "Net-31"
+      ],
+      "QSPI_SD3": [
+        "Net-32"
+      ],
+      "QSPI_SS": [
+        "Net-33"
+      ],
+      "RUN": [
+        "Net-34"
+      ],
+      "RX_RX": [
+        "Net-35"
+      ],
+      "RX_TX": [
+        "Net-36"
+      ],
+      "SCL": [
+        "Net-37"
+      ],
+      "SDA": [
+        "Net-38"
+      ],
+      "SHDN": [
+        "Net-39"
+      ],
+      "SW": [
+        "Net-40"
+      ],
+      "SWCLK": [
+        "Net-41"
+      ],
+      "SWDIO": [
+        "Net-42"
+      ],
+      "SYS": [
+        "Net-43"
+      ],
+      "TLM": [
+        "Net-44"
+      ],
+      "USB_DM": [
+        "Net-45"
+      ],
+      "USB_DP": [
+        "Net-46"
+      ],
+      "VBAT": [
+        "Net-47"
+      ],
+      "VBAT_SENSE": [
+        "Net-48"
+      ],
+      "VBUS": [
+        "Net-49"
+      ],
+      "VBUS_SENSE": [
+        "Net-50"
+      ],
+      "VP": [
+        "Net-51"
+      ],
+      "VREG_AVDD": [
+        "Net-52"
+      ],
+      "XIN": [
+        "Net-53"
+      ],
+      "XOUT": [
+        "Net-54"
+      ],
+      "XOUT_R": [
+        "Net-55"
+      ]
+    },
+    "netclass_patterns": []
+  }
+}

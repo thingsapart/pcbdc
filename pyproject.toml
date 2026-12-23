@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pcbdc"
+version = "0.1.0"
+description = "Describe a printed circuit board in Python, compile it, place and route it natively, check it with KiCad"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MPL-2.0"
+license-files = ["LICENSE"]
+keywords = ["pcb", "eda", "kicad", "routing", "placement", "electronics"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: C++",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Electronic Design Automation (EDA)",
+]
+dependencies = ["Pillow>=10"]
+
+[project.optional-dependencies]
+# Parameter search with SMAC (pcbdc.search); everything else works without it.
+search = ["smac==2.4.1", "ConfigSpace==1.2.2", "psutil>=5.9"]
+bridge = ["cryptography>=41"]
+dev = ["cryptography>=41", "ruff==0.17.6", "vermin"]
+
+[project.scripts]
+pcbdc = "pcbdc.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["python"]
+include = ["pcbdc*"]
+
+[tool.ruff]
+line-length = 120
+# Fixtures are quoted verbatim by documents and tests.
+extend-exclude = ["tests/project", "tests/test_circuit_docs.py"]
+target-version = "py311"
+
+[tool.ruff.format]
+quote-style = "single"

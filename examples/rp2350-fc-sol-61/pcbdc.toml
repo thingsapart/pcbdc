@@ -1,0 +1,13 @@
+# Example: a 4-layer RP2350B flight controller made with the pcbdc skill (README.md). Inside this directory:
+#   pcbdc check rp2350_fc && pcbdc circuit rp2350_fc
+#   pcbdc place rp2350_fc --seeds 1 2 3 4
+#   pcbdc run rp2350_fc --seeds 1 2 3 4
+[project]
+name = "rp2350-fc-sol-61"
+boards = "boards"
+assets = "assets"
+selections = "selections.json"
+
+[assets]
+# KiCad's own footprint libraries (the first that exists is used): macOS, Linux.
+global = ["/Applications/KiCad/KiCad.app/Contents/SharedSupport", "/usr/share/kicad"]

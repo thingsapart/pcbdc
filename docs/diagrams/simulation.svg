@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 580" width="1240" height="580" xml:space="preserve" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#1f2328">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#57606a"/>
+    </marker>
+    <marker id="arrowb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#b7791f"/>
+    </marker>
+    <style>
+      .title { font-size: 18px; font-weight: 600; }
+      .head  { font-size: 13px; font-weight: 600; }
+      .body  { font-size: 11px; }
+      .code  { font-size: 11px; fill: #0b3d70; }
+      .note  { font-size: 10.5px; fill: #57606a; }
+      .label { font-size: 10.5px; fill: #3d444d; font-style: italic; }
+      .stage { fill: #eaf2fb; stroke: #2f6fb0; }
+      .eng   { fill: #edf7ee; stroke: #3c8043; }
+      .file  { fill: #ffffff; stroke: #57606a; stroke-dasharray: 5 3; }
+      .tool  { fill: #fff8e6; stroke: #b7791f; }
+      .line  { stroke: #57606a; stroke-width: 1.4; fill: none; }
+      .back  { stroke: #b7791f; stroke-width: 1.4; fill: none; stroke-dasharray: 6 3; }
+    </style>
+  </defs>
+  <rect width="1240" height="580" fill="#ffffff"/>
+  <text x="24" y="36" class="title">Simulation results and layout changes</text>
+  <text x="24" y="60" class="note">Blue marks Python, green the native engine and amber external tools. Dashed boxes represent files. Dashed arrows show how results feed back into layout.</text>
+
+  <!-- inputs -->
+  <rect class="file" x="20" y="90" width="160" height="124" rx="6"/>
+  <text x="32" y="112" class="head">Board source</text>
+  <text x="32" y="131" class="body">analyses on a mode and</text>
+  <text x="32" y="147" class="body">their expectations, the</text>
+  <text x="32" y="163" class="body">stackup, power_load(...)</text>
+  <text x="32" y="187" class="code">boards/main.py</text>
+
+  <rect class="file" x="20" y="282" width="160" height="76" rx="6"/>
+  <text x="32" y="304" class="head">Saved board</text>
+  <text x="32" y="323" class="body">a seed's final result</text>
+  <text x="32" y="343" class="code">final/*.kicad_pcb</text>
+
+  <!-- the three levels -->
+  <rect class="stage" x="230" y="90" width="300" height="76" rx="6"/>
+  <text x="242" y="112" class="head">1  SPICE on the netlist</text>
+  <text x="242" y="131" class="code">pcbdc sim BOARD</text>
+  <text x="242" y="151" class="body">every net one ideal node; every corner</text>
+
+  <rect class="stage" x="230" y="186" width="300" height="76" rx="6"/>
+  <text x="242" y="208" class="head">2  Impedance from the cross-section</text>
+  <text x="242" y="227" class="code">board.impedance(net, ohms=...)</text>
+  <text x="242" y="247" class="body">closed forms at compile time; no simulator</text>
+
+  <rect class="stage" x="230" y="282" width="300" height="76" rx="6"/>
+  <text x="242" y="304" class="head">3  SPICE with layout parasitics</text>
+  <text x="242" y="323" class="code">pcbdc sim BOARD --layout SEED</text>
+  <text x="242" y="343" class="body">pads on the copper: R, L, C and lines</text>
+
+  <!-- outside tools -->
+  <rect class="tool" x="560" y="98" width="150" height="60" rx="6"/>
+  <text x="572" y="120" class="head">ngspice</text>
+  <text x="572" y="139" class="body">a child process</text>
+
+  <rect class="tool" x="560" y="194" width="150" height="60" rx="6"/>
+  <text x="572" y="216" class="head">KiCad check</text>
+  <text x="572" y="235" class="body">saved widths, planes</text>
+
+  <rect class="tool" x="560" y="290" width="150" height="60" rx="6"/>
+  <text x="572" y="312" class="head">KiCad + ngspice</text>
+  <text x="572" y="331" class="body">reads copper, runs decks</text>
+
+  <!-- rows -->
+  <rect class="stage" x="740" y="90" width="480" height="172" rx="6"/>
+  <text x="752" y="112" class="head">Rows with slack</text>
+  <text x="752" y="132" class="code">circuit:sim:ANALYSIS:EXPECT:NET</text>
+  <text x="1000" y="132" class="body">pass, fail or unverified</text>
+  <text x="752" y="150" class="code">impedance:NET</text>
+  <text x="1000" y="150" class="body">from the stackup</text>
+  <text x="752" y="168" class="code">...:layout:BOARD-HASH</text>
+  <text x="1000" y="168" class="body">on one saved board</text>
+  <text x="752" y="186" class="code">power-load:PIN:ANALYSIS</text>
+  <text x="1000" y="186" class="body">Soft: declared vs simulated</text>
+  <text x="752" y="210" class="body">evidence.slack: margin and fraction of the limit at the worst corner</text>
+  <text x="752" y="234" class="note">Checks use scalar limits and retain waveforms as evidence.</text>
+  <text x="752" y="250" class="note">Only declared expectations influence layout.</text>
+
+  <!-- feedback -->
+  <rect class="stage" x="740" y="292" width="480" height="92" rx="6"/>
+  <text x="752" y="314" class="head">From results to layout</text>
+  <text x="920" y="314" class="code">sim/feedback.py</text>
+  <text x="752" y="334" class="body">sensitivity: one rerun per parasitic or branch of copper, bounded</text>
+  <text x="752" y="352" class="body">before layout: budgets and criticality per net</text>
+  <text x="1120" y="352" class="code">--budgets</text>
+  <text x="752" y="370" class="body">after layout: a failing row's share per track, and the action</text>
+  <text x="1120" y="370" class="code">--layout</text>
+
+  <!-- the two ways results act -->
+  <rect class="file" x="740" y="414" width="220" height="104" rx="6"/>
+  <text x="752" y="436" class="head">Proposals, always</text>
+  <text x="752" y="455" class="code">sim/proposals/*.json</text>
+  <text x="752" y="473" class="body">decouple(...), route_net(...),</text>
+  <text x="752" y="489" class="body">a via, a layer, in words</text>
+  <text x="752" y="507" class="note">manual application</text>
+
+  <rect class="stage" x="990" y="414" width="230" height="104" rx="6"/>
+  <text x="1002" y="436" class="head">Bounded round in a run</text>
+  <text x="1002" y="455" class="code">--sim-feedback N  (N &lt;= 3)</text>
+  <text x="1002" y="473" class="body">reviewed models, extracted copper</text>
+  <rect x="1002" y="482" width="206" height="28" rx="4" fill="#edf7ee" stroke="#3c8043"/>
+  <text x="1010" y="500" class="code">engine: place_joint(boosts=)</text>
+
+  <!-- arrows: inputs to levels -->
+  <path class="line" d="M180 130 L228 128" marker-end="url(#arrow)"/>
+  <path class="line" d="M180 200 L228 200" marker-end="url(#arrow)"/>
+  <path class="line" d="M180 320 L228 320" marker-end="url(#arrow)"/>
+  <!-- levels to tools to rows -->
+  <path class="line" d="M530 128 L558 128" marker-end="url(#arrow)"/>
+  <path class="line" d="M530 224 L558 224" marker-end="url(#arrow)"/>
+  <path class="line" d="M530 320 L558 320" marker-end="url(#arrow)"/>
+  <path class="line" d="M710 128 L738 128" marker-end="url(#arrow)"/>
+  <path class="line" d="M710 224 L738 224" marker-end="url(#arrow)"/>
+  <path class="line" d="M710 320 L724 320 L724 250 L738 250" marker-end="url(#arrow)"/>
+  <!-- rows to feedback to the two ways -->
+  <path class="line" d="M980 262 L980 290" marker-end="url(#arrow)"/>
+  <path class="line" d="M850 384 L850 412" marker-end="url(#arrow)"/>
+  <path class="line" d="M1105 384 L1105 412" marker-end="url(#arrow)"/>
+  <!-- the author pastes a proposal into the source -->
+  <path class="back" d="M740 470 L8 470 L8 150 L18 150" marker-end="url(#arrowb)"/>
+  <text x="220" y="462" class="label">the author pastes a proposal: a distance, a width</text>
+  <!-- the round places and routes the seed again -->
+  <path class="back" d="M1105 518 L1105 548 L100 548 L100 360" marker-end="url(#arrowb)"/>
+  <text x="220" y="540" class="label">stronger placement pulls: the seed is placed, routed and simulated again; the better pass is kept</text>
+</svg>

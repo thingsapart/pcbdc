@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 584" width="1240" height="584" xml:space="preserve" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#1f2328">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#57606a"/>
+    </marker>
+    <marker id="arrowb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#b7791f"/>
+    </marker>
+    <style>
+      .title { font-size: 18px; font-weight: 600; }
+      .band  { font-size: 12px; font-weight: 600; fill: #57606a; letter-spacing: .04em; }
+      .head  { font-size: 13px; font-weight: 600; }
+      .body  { font-size: 11px; }
+      .code  { font-size: 11px; fill: #0b3d70; }
+      .note  { font-size: 10.5px; fill: #57606a; }
+      .small { font-size: 10px; fill: #57606a; }
+      .label { font-size: 10.5px; fill: #3d444d; font-style: italic; }
+      .stage { fill: #eaf2fb; stroke: #2f6fb0; }
+      .eng   { fill: #edf7ee; stroke: #3c8043; }
+      .file  { fill: #ffffff; stroke: #57606a; stroke-dasharray: 5 3; }
+      .tool  { fill: #fff8e6; stroke: #b7791f; }
+      .opt   { fill: #f6f8fa; stroke: #8c959f; }
+      .data  { fill: #ffffff; stroke: #3c8043; stroke-dasharray: 5 3; }
+      .line  { stroke: #57606a; stroke-width: 1.4; fill: none; }
+      .back  { stroke: #b7791f; stroke-width: 1.4; fill: none; stroke-dasharray: 6 3; }
+    </style>
+  </defs>
+  <rect width="1240" height="584" fill="#ffffff"/>
+  <text x="24" y="36" class="title">Placement and routing stages</text>
+  <!-- python side -->
+  <rect class="stage" x="24" y="64" width="1192" height="44" rx="6"/>
+  <text x="36" y="86" class="head">engine.py</text>
+  <text x="124" y="86" class="body">Each Candidate method calls a function exported by native/api.h and returns the JSON report as a Python dictionary.</text>
+  <!-- 1  Placement -->
+  <rect class="eng" x="24" y="140" width="216" height="206" rx="6"/>
+  <text x="36" y="162" class="head">1  Placement</text>
+  <text x="36" y="180" class="small">entry</text>
+  <text x="36" y="195" class="code">pcbdc_place, pcbdc_place_joint</text>
+  <text x="36" y="210" class="code">PlacementEngine::run</text>
+  <text x="36" y="225" class="small">files</text>
+  <text x="36" y="240" class="code">placement.cpp  clusters.hpp</text>
+  <text x="36" y="255" class="code">joint.hpp  coarse.hpp</text>
+  <text x="36" y="270" class="small">input</text>
+  <text x="36" y="285" class="body">domains, courtyards, cells</text>
+  <text x="36" y="300" class="small">output</text>
+  <text x="36" y="315" class="body">a pose for every part</text>
+  <path class="line" d="M132.0 110 L132.0 137" marker-end="url(#arrow)"/>
+  <path class="line" d="M132.0 347 L132.0 396" marker-end="url(#arrow)"/>
+  <text x="140" y="366" class="label">writes</text>
+  <text x="140" y="380" class="label">pages</text>
+  <!-- 2  Package access -->
+  <rect class="eng" x="268" y="140" width="216" height="206" rx="6"/>
+  <text x="280" y="162" class="head">2  Package access</text>
+  <text x="280" y="180" class="small">entry</text>
+  <text x="280" y="195" class="code">pcbdc_package_access_realize</text>
+  <text x="280" y="210" class="code">package_access::realize</text>
+  <text x="280" y="225" class="small">files</text>
+  <text x="280" y="240" class="code">package_access.hpp</text>
+  <text x="280" y="255" class="code">packages.hpp</text>
+  <text x="280" y="270" class="small">input</text>
+  <text x="280" y="285" class="body">poses; the repair contract</text>
+  <text x="280" y="300" class="small">output</text>
+  <text x="280" y="315" class="body">a checked way out of each pad</text>
+  <path class="line" d="M376.0 110 L376.0 137" marker-end="url(#arrow)"/>
+  <path class="line" d="M241 170 L265 170" marker-end="url(#arrow)"/>
+  <path class="line" d="M376.0 347 L376.0 396" marker-end="url(#arrow)"/>
+  <text x="384" y="366" class="label">writes</text>
+  <text x="384" y="380" class="label">access, packages</text>
+  <!-- 3  Global plan -->
+  <rect class="eng" x="512" y="140" width="216" height="206" rx="6"/>
+  <text x="524" y="162" class="head">3  Global plan</text>
+  <text x="524" y="180" class="small">entry</text>
+  <text x="524" y="195" class="code">pcbdc_global_plan</text>
+  <text x="524" y="210" class="code">pcbdc_coordinated_plan</text>
+  <text x="524" y="225" class="small">files</text>
+  <text x="524" y="240" class="code">global.cpp  coordinated.hpp</text>
+  <text x="524" y="255" class="code">channels.hpp</text>
+  <text x="524" y="270" class="small">input</text>
+  <text x="524" y="285" class="body">poses, escapes, the grid</text>
+  <text x="524" y="300" class="small">output</text>
+  <text x="524" y="315" class="body">guides, taps, allocations</text>
+  <path class="line" d="M620.0 110 L620.0 137" marker-end="url(#arrow)"/>
+  <path class="line" d="M485 170 L509 170" marker-end="url(#arrow)"/>
+  <path class="line" d="M620.0 347 L620.0 396" marker-end="url(#arrow)"/>
+  <text x="628" y="366" class="label">writes</text>
+  <text x="628" y="380" class="label">global_plan</text>
+  <!-- 4  Detailed routing -->
+  <rect class="eng" x="756" y="140" width="216" height="206" rx="6"/>
+  <text x="768" y="162" class="head">4  Detailed routing</text>
+  <text x="768" y="180" class="small">entry</text>
+  <text x="768" y="195" class="code">pcbdc_route, pcbdc_evaluate</text>
+  <text x="768" y="210" class="code">Evaluator::run</text>
+  <text x="768" y="225" class="small">files</text>
+  <text x="768" y="240" class="code">router.cpp</text>
+  <text x="768" y="270" class="small">input</text>
+  <text x="768" y="285" class="body">the plan as advice</text>
+  <text x="768" y="300" class="small">output</text>
+  <text x="768" y="315" class="body">tracks and vias, exactly legal</text>
+  <path class="line" d="M864.0 110 L864.0 137" marker-end="url(#arrow)"/>
+  <path class="line" d="M729 170 L753 170" marker-end="url(#arrow)"/>
+  <path class="line" d="M864.0 347 L864.0 396" marker-end="url(#arrow)"/>
+  <text x="872" y="366" class="label">writes</text>
+  <text x="872" y="380" class="label">routing</text>
+  <!-- 5  Repair and polish -->
+  <rect class="eng" x="1000" y="140" width="216" height="206" rx="6"/>
+  <text x="1012" y="162" class="head">5  Repair and polish</text>
+  <text x="1012" y="180" class="small">entry</text>
+  <text x="1012" y="195" class="code">pcbdc_local_repair, ...</text>
+  <text x="1012" y="210" class="code">Evaluator::coupled_repair</text>
+  <text x="1012" y="225" class="small">files</text>
+  <text x="1012" y="240" class="code">local_repair.hpp  cleanup.hpp</text>
+  <text x="1012" y="255" class="code">polish.hpp</text>
+  <text x="1012" y="270" class="small">input</text>
+  <text x="1012" y="285" class="body">copper; the repair contract</text>
+  <text x="1012" y="300" class="small">output</text>
+  <text x="1012" y="315" class="body">fewer opens, cleaner copper</text>
+  <path class="line" d="M1108.0 110 L1108.0 137" marker-end="url(#arrow)"/>
+  <path class="line" d="M973 170 L997 170" marker-end="url(#arrow)"/>
+  <path class="line" d="M1108.0 347 L1108.0 396" marker-end="url(#arrow)"/>
+  <text x="1116" y="366" class="label">writes</text>
+  <text x="1116" y="380" class="label">routing</text>
+  <!-- candidate -->
+  <rect class="data" x="24" y="399" width="1192" height="66" rx="6"/>
+  <text x="36" y="421" class="head">Candidate</text>
+  <text x="36" y="440" class="body">one state of the board (engine.hpp). Each member is a shared_ptr to an object that is never changed once stored, so fork() copies pointers and a failed step drops its copy.</text>
+  <text x="36" y="456" class="code">pages (poses)   access   packages   global_plan, global_resources   routing (copper, connectivity)   repair_contract   dirty</text>
+  <path class="line" d="M300 466 L300 497" marker-end="url(#arrow)"/>
+  <text x="308" y="486" class="label">on top of</text>
+  <path class="line" d="M920 466 L920 497" marker-end="url(#arrow)"/>
+  <text x="928" y="486" class="label">Candidate.save, pcbdc_restore</text>
+  <!-- database -->
+  <rect class="data" x="24" y="500" width="580" height="62" rx="6"/>
+  <text x="36" y="522" class="head">Database</text>
+  <text x="36" y="541" class="body">the compiled board (engine.hpp, database.cpp): design.pcir mapped</text>
+  <text x="36" y="557" class="body">read-only, checked once; pads per net, rotated pad positions</text>
+  <!-- saved state -->
+  <rect class="file" x="636" y="500" width="580" height="62" rx="6"/>
+  <text x="648" y="522" class="head">&lt;name&gt;.pcst</text>
+  <text x="648" y="541" class="body">poses, copper, repair contract, package and access state</text>
+  <text x="648" y="557" class="body">(schema/state.fbs); the global plan is not saved</text>
+</svg>

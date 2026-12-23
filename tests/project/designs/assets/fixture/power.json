@@ -1,0 +1,22 @@
+{
+  "provenance": {"source": "Fresh M3.1 integration fixture; explicit currents and operating modes"},
+  "routing": {
+    "power_tree": {
+      "trees": {
+        "fixture": {
+          "nominal_v": 5,
+          "modes": ["idle", "rated"],
+          "environment": {"max_c": 60, "via_plating_mm": 0.012},
+          "nodes": [
+            {"id": "source", "kind": "source", "pin": {"ref": "J1", "pin": "1"}, "capacity_a": 2},
+            {"id": "load", "kind": "load", "pin": {"ref": "J2", "pin": "1"}, "loads": {
+              "idle": {"continuous_a": 0.1, "peak_a": 0.1},
+              "rated": {"continuous_a": 1, "peak_a": 1}
+            }}
+          ],
+          "branches": [{"id": "wire", "from": "source", "to": "load", "layers": ["F.Cu"]}]
+        }
+      }
+    }
+  }
+}

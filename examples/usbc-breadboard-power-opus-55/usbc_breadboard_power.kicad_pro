@@ -1,0 +1,163 @@
+{
+  "meta": {
+    "filename": "usbc_breadboard_power-routing-0043-final-kicad.kicad_pro",
+    "version": 3
+  },
+  "board": {
+    "design_settings": {
+      "meta": {
+        "version": 2
+      },
+      "rules": {
+        "min_clearance": 0.2,
+        "min_track_width": 0.2,
+        "min_via_diameter": 0.6,
+        "min_through_hole_diameter": 0.2,
+        "min_hole_to_hole": 0.2,
+        "min_hole_clearance": 0.2,
+        "min_via_annular_width": 0.125,
+        "min_copper_edge_clearance": 0.2
+      },
+      "drc_exclusions": []
+    }
+  },
+  "net_settings": {
+    "meta": {
+      "version": 5
+    },
+    "classes": [
+      {
+        "name": "Default",
+        "priority": 2147483647,
+        "tuning_profile": "",
+        "clearance": 0.2,
+        "track_width": 0.2,
+        "via_diameter": 0.6,
+        "via_drill": 0.3
+      },
+      {
+        "name": "Net-0",
+        "priority": 0,
+        "tuning_profile": "",
+        "clearance": 0.2,
+        "track_width": 0.2,
+        "via_diameter": 0.6,
+        "via_drill": 0.3
+      },
+      {
+        "name": "Net-1",
+        "priority": 1,
+        "tuning_profile": "",
+        "clearance": 0.2,
+        "track_width": 0.2,
+        "via_diameter": 0.6,
+        "via_drill": 0.3
+      },
+      {
+        "name": "Net-2",
+        "priority": 2,
+        "tuning_profile": "",
+        "clearance": 0.2,
+        "track_width": 0.2,
+        "via_diameter": 0.6,
+        "via_drill": 0.3
+      },
+      {
+        "name": "Net-3",
+        "priority": 3,
+        "tuning_profile": "",
+        "clearance": 0.2,
+        "track_width": 0.2,
+        "via_diameter": 0.6,
+        "via_drill": 0.3
+      },
+      {
+        "name": "Net-4",
+        "priority": 4,
+        "tuning_profile": "",
+        "clearance": 0.2,
+        "track_width": 0.2,
+        "via_diameter": 0.6,
+        "via_drill": 0.3
+      },
+      {
+        "name": "Net-5",
+        "priority": 5,
+        "tuning_profile": "",
+        "clearance": 0.2,
+        "track_width": 0.2,
+        "via_diameter": 0.6,
+        "via_drill": 0.3
+      },
+      {
+        "name": "Net-6",
+        "priority": 6,
+        "tuning_profile": "",
+        "clearance": 0.2,
+        "track_width": 0.2,
+        "via_diameter": 0.6,
+        "via_drill": 0.3
+      },
+      {
+        "name": "Net-7",
+        "priority": 7,
+        "tuning_profile": "",
+        "clearance": 0.2,
+        "track_width": 0.2,
+        "via_diameter": 0.6,
+        "via_drill": 0.3
+      },
+      {
+        "name": "Net-8",
+        "priority": 8,
+        "tuning_profile": "",
+        "clearance": 0.2,
+        "track_width": 0.2,
+        "via_diameter": 0.6,
+        "via_drill": 0.3
+      },
+      {
+        "name": "Net-9",
+        "priority": 9,
+        "tuning_profile": "",
+        "clearance": 0.2,
+        "track_width": 0.2,
+        "via_diameter": 0.6,
+        "via_drill": 0.3
+      }
+    ],
+    "netclass_assignments": {
+      "3V3": [
+        "Net-0"
+      ],
+      "5V": [
+        "Net-1"
+      ],
+      "CC1": [
+        "Net-2"
+      ],
+      "CC2": [
+        "Net-3"
+      ],
+      "DAMP": [
+        "Net-4"
+      ],
+      "EN": [
+        "Net-5"
+      ],
+      "GND": [
+        "Net-6"
+      ],
+      "ILIM": [
+        "Net-7"
+      ],
+      "LED_A": [
+        "Net-8"
+      ],
+      "VBUS": [
+        "Net-9"
+      ]
+    },
+    "netclass_patterns": []
+  }
+}

@@ -1,0 +1,59 @@
+# Two jobs. `python`: the Python package alone; tests that need the native library, flatc or KiCad skip.
+# `native`: builds the C++ engine and runs the tests against it; only the KiCad-dependent tests skip.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: python -m pip install -e '.[dev]'
+      - name: Test
+        run: python -m unittest discover -s tests
+      - name: Format
+        run: ruff format --check python tests
+
+  native:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install build tools (Ubuntu)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake flatbuffers-compiler libflatbuffers-dev libssl-dev
+      - name: Install build tools (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          brew install cmake flatbuffers openssl@3
+          # Homebrew's OpenSSL is keg-only: tell CMake's FindOpenSSL where it is.
+          echo "OPENSSL_ROOT_DIR=$(brew --prefix openssl@3)" >> "$GITHUB_ENV"
+          echo "CMAKE_PREFIX_PATH=$(brew --prefix)" >> "$GITHUB_ENV"
+      - name: Install
+        run: python -m pip install -e .
+      - name: Build the native library
+        run: python -m pcbdc build
+      - name: Test
+        run: python -m unittest discover -s tests

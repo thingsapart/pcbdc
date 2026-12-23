@@ -1,0 +1,253 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+namespace pcbdc.ir;
+
+struct Point { x:long; y:long; }
+struct Pose { x:long; y:long; angle_udeg:int; bottom:bool; }
+enum PadShape:ubyte { Rect, Circle, Oval, RoundRect, Trapezoid, Custom, ChamferedRect }
+enum PadType:ubyte { Smd, ThroughHole, NonPlated, Connect }
+enum DomainKind:ubyte { Fixed, Region, Near, Segment, Edge }
+table Polygon { vertices:[Point] (required); }
+table Domain {
+  kind:DomainKind;
+  points:[Point] (required);
+  rotations_udeg:[int] (required);
+  anchor:int = -1;
+  grid_nm:long;
+  preferred:Point;
+  source_json:string (required);
+}
+table Asset {
+  identity:string (required);
+  path:string (required);
+  sha256:string (required);
+  text:string;
+}
+table Layer {
+  name:string (required);
+  routing:bool;
+  reference_net:int = -1;
+  copper_thickness_nm:long;
+}
+table Net {
+  name:string (required);
+  width_nm:long;
+  preferred_width_nm:long;
+  clearance_nm:long;
+  allowed_layers:uint;
+  priority:int;
+  metadata_json:string (required);
+  require_explicit_copper:bool = false;
+  // Per-layer hard minimum track width (route_net neck_min_mm), indexed by design
+  // layer; 0 or absent = no minimum. Necks on that layer never go below it.
+  neck_min_nm:[long];
+  // Per-layer minimum for copper outside pad necks (route_net trunk_min_mm, or derived from the
+  // power budget by pcbdc.flow.trunk_minimums), indexed by design layer; 0 or absent = none. Inside the
+  // neck zone of a pad narrower than the value the ordinary neck rule applies.
+  trunk_min_nm:[long];
+  // Per-pin branch currents (pcbdc.flow.branch_currents), absent = today's behaviour (net-wide trunk_min).
+  // The backbone roots the net at branch_root, attaches pads heaviest first, holds each attachment to its
+  // own branch width (BranchPin.min_nm, replacing trunk_min) and attaches only where the copper carries the
+  // sum (branch_amp_nm: width for 1 A per layer, width = branch_amp_nm * I^(1/0.725)); on a
+  // branch_only_layers layer a new branch never taps the net's existing copper.
+  branches:[BranchPin];
+  branch_amp_nm:[double];
+  branch_only_layers:uint = 0;
+  branch_root:int = -1;
+  // Experimental (route_net branch_only_strict, default off): trace refuses branch-only layers to non-load
+  // attachments in every stage, realize refuses non-leaf tasks there, runs there are sealed.
+  branch_only_strict:bool = false;
+  // The board's via current table as (from_a, diameter_nm, drill_nm) triples, ascending: a via laid for a branch
+  // or planned edge of this net is sized for that edge's current (never below the board rules' via).
+  branch_via_rows:[double];
+}
+table BranchPin {
+  pad:uint;                 // design pad index
+  entry:bool = false;       // a net entry (source / converter output)
+  amps:[double];            // per mode of the net (intent branch_currents.modes order)
+  min_nm:[long];            // own branch width per design layer; 0 = none
+}
+table Plane {
+  name:string (required);
+  net:uint;
+  layer:uint;
+  outline:Polygon (required);
+  holes:[Polygon] (required);
+  clearance_nm:long;
+  min_thickness_nm:long;
+  thermal:bool = true;
+  thermal_gap_nm:long;
+  thermal_spoke_width_nm:long;
+  remove_islands:bool = true;
+  priority:uint;
+  reserve_layer:bool = true;
+  requires_fill_verification:bool = true;
+  // Prefer an explicit SMD via to another same-net plane over bare-pad contact.
+  prefer_access_vias:bool = false;
+  // Regional pour that is part of its net's explicit copper tree (net has
+  // require_explicit_copper; set by the compiler, capability physical-trunk-pours-v1).
+  trunk:bool = false;
+}
+table Pad {
+  identity:string (required);
+  component:uint;
+  number:string (required);
+  net:int = -1;
+  local:Point;
+  angle_udeg:int;
+  size:Point;
+  drill:Point;
+  drill_offset:Point;
+  copper_offset:Point;
+  shape:PadShape;
+  kind:PadType;
+  copper_layers:uint;
+  roundrect_ratio:double;
+  source_json:string (required);
+  // Authored exception (board.allow_via_in_pad): a same-net via may sit inside
+  // this SMD pad, e.g. a tented/plugged via in an exposed thermal pad.
+  via_in_pad:bool = false;
+}
+// Board-declared pin escape (designs/ext.py fanout): pin k of a package side
+// escapes straight outward to a via on ring (k mod rings), ring_pitch_nm apart.
+table Fanout {
+  rings:uint = 3;
+  ring_pitch_nm:long = 800000;
+  // > 0: vias spread tangentially by (rank - (pins on side - 1)/2) x fan pitch
+  // and the pin reaches its via by a short stub plus a diagonal.
+  fan_pitch_nm:long = 0;
+}
+table Component {
+  reference:string (required);
+  value:string (required);
+  footprint:string (required);
+  module:string (required);
+  asset:uint;
+  pose:Pose;
+  domain:Domain (required);
+  first_pad:uint;
+  pad_count:uint;
+  courtyard:[Polygon] (required);
+  metadata_json:string (required);
+  overhang_nm:long;
+  fanout:Fanout;
+}
+table Overlap {
+  a:uint;
+  b:uint;
+  reason:string (required);
+}
+table FunctionalGroup {
+  name:string (required);
+  components:[uint] (required);
+  source:string (required);
+}
+// Logical interface intent. All physical pads on a member net remain terminal
+// obligations; these endpoints select a shared trunk, never electrical swaps.
+table Interface {
+  name:string (required);
+  source:uint;
+  destination:uint;
+  nets:[uint] (required);
+  source_json:string (required);
+}
+// Typed placement intent (DESIGN.md, Typed relationships and defaults). A pad
+// set with component -1 has nearest-pad semantics across several parts.
+table Endpoint {
+  component:int = -1;
+  pads:[uint] (required);
+}
+table Relationship {
+  kind:string (required);
+  a:Endpoint (required);
+  b:Endpoint;
+  target_nm:long = -1;
+  weight:double;
+  provenance:string (required);
+  rule:string (required);
+  reason:string (required);
+}
+table Ownership {
+  member:uint;
+  owner:uint;
+  provenance:string (required);
+}
+table PlacementGroup {
+  name:string (required);
+  kind:string (required);
+  components:[uint] (required);
+  provenance:string (required);
+}
+// Declared power forests for planning estimates (not acceptance): nodes are
+// parent-first; peak_a is the current through the node's incoming branch.
+table PowerNode {
+  pad:uint;
+  parent:int = -1;
+  peak_a:double;
+  converter:bool;
+  voltage_change:bool;
+  limit_v:double = -1;
+}
+table PowerTree {
+  name:string (required);
+  ambient_c:double;
+  max_c:double;
+  nodes:[PowerNode] (required);
+}
+table Exclusion {
+  kind:string (required);
+  anchor:int = -1;
+  polygon:Polygon (required);
+  layer_mask:uint;
+  side:string (required);
+  reason:string (required);
+  height_nm:long = -1;
+  nets:[uint];  // kind net-copper: the nets whose copper stays out; other kinds leave it out
+}
+table Rules {
+  clearance_nm:long;
+  track_width_nm:long;
+  via_diameter_nm:long;
+  via_drill_nm:long;
+  min_hole_nm:long;
+  hole_clearance_nm:long;
+  pad_hole_clearance_nm:long;
+  annular_nm:long;
+  edge_nm:long;
+  zone_min_thickness_nm:long;
+  same_net_pad_clearance_nm:long;
+  board_thickness_nm:long;
+}
+table Design {
+  major:ushort = 1;
+  minor:ushort;
+  name:string (required);
+  semantic_hash:string (required);
+  required_capabilities:[string] (required);
+  outline:Polygon (required);
+  cutouts:[Polygon] (required);
+  layers:[Layer] (required);
+  rules:Rules (required);
+  assets:[Asset] (required);
+  components:[Component] (required);
+  pads:[Pad] (required);
+  nets:[Net] (required);
+  exclusions:[Exclusion] (required);
+  allowed_overlaps:[Overlap];
+  physical_json:string (required);
+  intent_json:string (required);
+  compatibility_json:string (required);
+  provenance_json:string (required);
+  planes:[Plane];
+  functional_groups:[FunctionalGroup];
+  interfaces:[Interface];
+  relationships:[Relationship];
+  ownership:[Ownership];
+  placement_groups:[PlacementGroup];
+  power_trees:[PowerTree];
+}
+root_type Design;
+file_identifier "PCIR";
+file_extension "pcir";
