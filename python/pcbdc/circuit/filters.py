@@ -64,7 +64,9 @@ class Filter(NamedTuple):
         """Seconds until the net is at `volts`: 0 when it starts there or beyond, inf when it never gets there."""
         if (volts - start) * (end - start) <= 0:
             return 0.0
-        return math.inf if abs(volts - start) >= abs(end - start) else self.tau * math.log((end - start) / (end - volts))
+        return (
+            math.inf if abs(volts - start) >= abs(end - start) else self.tau * math.log((end - start) / (end - volts))
+        )
 
     def claims(self, graph: Graph) -> list[Check]:
         """What a verdict that relies on this rests on: the stated values of its parts."""

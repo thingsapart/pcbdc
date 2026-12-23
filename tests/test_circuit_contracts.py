@@ -1077,8 +1077,12 @@ class Branches(unittest.TestCase):
                     D2=P('D', {1: 'GND', 2: 'VBUS'}, 'D'),
                 ),
                 rails={'GND': 'ground', 'VBUS': 'supply', 'VBUS_F': 'supply', '5V': 'supply'},
-                devices=dict(D1=diode(a=1, k=2, evidence=ev('D')), D2=diode(a=1, k=2, evidence=ev('D')),
-                             R1=resistor(), R2=resistor()),  # fmt: skip
+                devices=dict(
+                    D1=diode(a=1, k=2, evidence=ev('D')),
+                    D2=diode(a=1, k=2, evidence=ev('D')),
+                    R1=resistor(),
+                    R2=resistor(),
+                ),  # fmt: skip
             )
 
         query = dict(a='5V', b='VBUS', on=(), off=(), through=(), avoid=(), directed=True, breakdown=False)

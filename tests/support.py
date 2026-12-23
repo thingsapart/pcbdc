@@ -16,11 +16,11 @@ reason that says what is missing and how to get it; with all of them they run un
     class RoutingContracts(unittest.TestCase): ...
 
 Names: `requires(*tools)` and the shorthands `requires_native`, `requires_flatc`, `requires_kicad`,
-`requires_ngspice`, `requires_smac`, `requires_engine` (flatc and the native library: write a bundle and load it). Each works on a
+`requires_ngspice`, `requires_smac`, `requires_psutil`, `requires_engine` (flatc and the native library: write a bundle and load it). Each works on a
 test method or a whole class. `need(test, *tools)` skips from inside `setUp` or a test.
 
 On a machine that should have everything (CI on a full build), set PCBDC_TEST_REQUIRE_ALL=1: a missing native
-library, flatc, KiCad or ngspice then fails the test instead of skipping it. SMAC always stays optional.
+library, flatc, KiCad or ngspice then fails the test instead of skipping it. SMAC and psutil always stay optional.
 
 Parts: 1 the tools and how each is found; 2 the decorators.
 """
@@ -76,6 +76,11 @@ def smac_found() -> bool:
     return importlib.util.find_spec('smac') is not None
 
 
+def psutil_found() -> bool:
+    """True when the optional psutil package (used by the parallel evaluator pool) is installed."""
+    return importlib.util.find_spec('psutil') is not None
+
+
 # name: (probe, reason when missing, may it be required by PCBDC_TEST_REQUIRE_ALL)
 TOOLS = {
     'native': (native_found, 'native library not built: run `pcbdc build`', True),
@@ -87,6 +92,7 @@ TOOLS = {
         True,
     ),
     'smac': (smac_found, 'SMAC not installed: pip install "pcbdc[search]"', False),
+    'psutil': (psutil_found, 'psutil not installed: pip install "pcbdc[search]"', False),
 }
 
 
@@ -115,7 +121,7 @@ def need(test: unittest.TestCase, *tools: str) -> None:
 
 
 def requires(*tools: str):
-    """Decorator for a test method or class that needs every one of `tools` ('native', 'flatc', 'kicad', 'smac').
+    """Decorator for a test method or class that needs every one of `tools` ('native', 'flatc', 'kicad', 'smac', 'psutil').
 
     Decided once at import: with every tool present the target is returned unchanged; otherwise it is skipped
     (unittest.skip, so setUp and setUpClass never run), or made to fail under PCBDC_TEST_REQUIRE_ALL=1.
@@ -158,5 +164,6 @@ requires_native = requires('native')
 requires_flatc = requires('flatc')
 requires_kicad = requires('kicad')
 requires_smac = requires('smac')
+requires_psutil = requires('psutil')
 requires_ngspice = requires('ngspice')
 requires_engine = requires('flatc', 'native')

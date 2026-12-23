@@ -404,14 +404,18 @@ def prune(options: argparse.Namespace) -> None:
     trees = prunable(options.days, options.keep)
     if options.dry_run:
         jobs = [j for tree in trees for j in tree]
-        print('would remove %d job(s) finished more than %g day(s) ago, beyond the newest %d'
-              % (len(jobs), options.days, options.keep))
+        print(
+            'would remove %d job(s) finished more than %g day(s) ago, beyond the newest %d'
+            % (len(jobs), options.days, options.keep)
+        )
         for job_id in jobs:
             print('  ' + job_id)
         return
     count, size = remove_jobs(trees)
-    print('removed %d job(s) (%.1f MB) finished more than %g day(s) ago, beyond the newest %d'
-          % (count, size / 1e6, options.days, options.keep))
+    print(
+        'removed %d job(s) (%.1f MB) finished more than %g day(s) ago, beyond the newest %d'
+        % (count, size / 1e6, options.days, options.keep)
+    )
 
 
 def parent_can_spawn(job_id: str) -> bool:
@@ -2088,7 +2092,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     global SETTINGS, ARGV
     ARGV = list(sys.argv[1:] if argv is None else argv)
     top = parser()
-    options = top.parse_args(ARGV)
+    options, rest = top.parse_known_args(ARGV)
+    # Before Python 3.12.7 argparse fills `fetch JOB --project P PATH` paths with nothing at JOB and then
+    # rejects PATH; take such trailing paths here. Anything else left over is the usual error.
+    if rest and options.command == 'fetch' and not any(arg.startswith('-') for arg in rest):
+        options.paths += rest
+    elif rest:
+        top.error('unrecognized arguments: %s' % ' '.join(rest))
     if options.command in ('keygen', 'key-id'):
         try:
             if options.command == 'keygen':

@@ -750,12 +750,26 @@ struct SpatialIndex {
     return count;
   }
 };
+// The std::atomic_* overloads for shared_ptr are deprecated in C++20 and newer GCC warns about them, but libc++
+// has no std::atomic<std::shared_ptr>. Every page index access goes through these, with the warning silenced here.
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+using SpatialPtr = std::shared_ptr<const SpatialIndex>;
+inline SpatialPtr load_spatial(const SpatialPtr *at) { return std::atomic_load(at); }
+inline void store_spatial(SpatialPtr *at, SpatialPtr value) {
+  std::atomic_store(at, std::move(value));
+}
+inline bool exchange_spatial(SpatialPtr *at, SpatialPtr *expected,
+                             SpatialPtr value) {
+  return std::atomic_compare_exchange_strong(at, expected, std::move(value));
+}
+#pragma GCC diagnostic pop
 struct Page {
   std::array<pcbdc_pose, page_size> poses{};
   mutable std::shared_ptr<const SpatialIndex> spatial;
   Page() = default;
   Page(const Page &other)
-      : poses(other.poses), spatial(std::atomic_load(&other.spatial)) {}
+      : poses(other.poses), spatial(load_spatial(&other.spatial)) {}
 };
 // ---- Part 6: routing state seen from outside router.cpp ----
 // RouteState (copper, its index, the connectivity audit) is defined in router.cpp. Placement and
@@ -1156,7 +1170,7 @@ struct Candidate {
     return {at.x + local.x, at.y + local.y};
   }
   std::shared_ptr<const SpatialIndex> spatial(size_t page) const {
-    auto cached = std::atomic_load(&pages[page]->spatial);
+    auto cached = load_spatial(&pages[page]->spatial);
     if (cached)
       return cached;
     auto index = std::make_shared<SpatialIndex>();
@@ -1244,7 +1258,7 @@ struct Candidate {
       index->build(0, static_cast<uint32_t>(index->entries.size()));
     }
     std::shared_ptr<const SpatialIndex> empty;
-    if (std::atomic_compare_exchange_strong(
+    if (exchange_spatial(
             &pages[page]->spatial, &empty,
             std::shared_ptr<const SpatialIndex>(index)))
       return index;
@@ -1350,7 +1364,7 @@ struct Candidate {
     std::fill(std::begin(value.reserved), std::end(value.reserved), uint8_t(0));
     page->poses[i % page_size] = value;
     repair_contract.reset(); // the contract was checked at the old placement
-    std::atomic_store(
+    store_spatial(
         &page->spatial,
         std::shared_ptr<const SpatialIndex>()); // Rebuild this page only; every
                                                 // sibling retains its valid

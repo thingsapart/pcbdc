@@ -328,7 +328,9 @@ class NativeContracts(unittest.TestCase):
             P = next(n for n in names.values() if n.endswith('P'))
             N = next(n for n in names.values() if n.endswith('N'))
             pieces = comb(P, 4.0, 5.5) + comb(P, 15.0, 16.5)
-            pieces += track(P, [(2, 8), (2, 4), (3, 4)]) + track(P, [(28, 8), (27, 8), (27, 4)]) + track(P, [(3, 4), (3, 15)])
+            pieces += (
+                track(P, [(2, 8), (2, 4), (3, 4)]) + track(P, [(28, 8), (27, 8), (27, 4)]) + track(P, [(3, 4), (3, 15)])
+            )
             pieces += track(N, [(2, 10), (2, 18.5), (28, 18.5), (28, 10)])
             c.route(seconds=1, predicates=1, seed=0)
             with engine.options.scoped(author_copper=';'.join(pieces), author_only=True):

@@ -652,7 +652,9 @@ def manifest(board, board_sha256, check, design, plan, reasons, rules, commands,
             matching=dict(Counter(r['part'].get('jlc_match_status') for r in records)),
             qualification=dict(Counter(r['part'].get('qualification_status') for r in records)),
             rotation='house orientation records (pcbdc parts orient) applied to KiCad poses; check the house preview',
-            orientations=dict(file=plan['orientations_path'].name, unverified=[ref for ref, _ in plan['unverified_orientation']]),
+            orientations=dict(
+                file=plan['orientations_path'].name, unverified=[ref for ref, _ in plan['unverified_orientation']]
+            ),
         )
     return result
 

@@ -22,8 +22,9 @@ from pcbdc.project import Project
 
 PROJECT = Project.open(Path(__file__).parent / 'project')
 FIXTURE = PROJECT.module('circuit_support_fixture')
-VDD, SDA, CIN, LX, COUT, SENSOR_SDA = (f'circuit:support:{need}' for need in (
-    'U1:vdd', 'U1:sda', 'U2:cin', 'U2:lx', 'U2:cout', 'U3:sda'))
+VDD, SDA, CIN, LX, COUT, SENSOR_SDA = (
+    f'circuit:support:{need}' for need in ('U1:vdd', 'U1:sda', 'U2:cin', 'U2:lx', 'U2:cout', 'U3:sda')
+)
 MODELS = {'KICAD10_3DMODEL_DIR': os.environ.get('KICAD10_3DMODEL_DIR', tempfile.gettempdir())}
 
 
@@ -45,9 +46,15 @@ class Declared(unittest.TestCase):
         board = FIXTURE.build()
         with self.assertRaisesRegex(DesignError, 'neither a role'):
             board.device('U1', device)
-        board.device('U1', FIXTURE.MCU.device.needing(bypass('2', to='gnd', farads=(1e-7, None), level='should',
-                                                             name='extra', source='s')))
-        self.assertEqual(next(r['cls'] for r in board.intent['requirements'] if r['id'] == 'circuit:support:U1:extra'), Soft)
+        board.device(
+            'U1',
+            FIXTURE.MCU.device.needing(
+                bypass('2', to='gnd', farads=(1e-7, None), level='should', name='extra', source='s')
+            ),
+        )
+        self.assertEqual(
+            next(r['cls'] for r in board.intent['requirements'] if r['id'] == 'circuit:support:U1:extra'), Soft
+        )
 
     def test_a_model_without_needs_does_not_switch_the_obligations_off(self):
         board = FIXTURE.build()
@@ -57,7 +64,9 @@ class Declared(unittest.TestCase):
     def test_needs_round_trip_and_names_are_unique(self):
         device = FIXTURE.BUCK.device
         self.assertEqual(Device.from_dict(json.loads(json.dumps(device.to_dict()))), device)
-        self.assertNotIn('needs', ic(dict(vdd=port(1, 'supply'))).to_dict())  # a model without needs serialises as before
+        self.assertNotIn(
+            'needs', ic(dict(vdd=port(1, 'supply'))).to_dict()
+        )  # a model without needs serialises as before
         with self.assertRaisesRegex(DesignError, 'share a name'):
             device.needing(pull('fb', to='gnd', ohms=(1, None), name='cin', source='s'))
         with self.assertRaisesRegex(DesignError, 'source'):
@@ -81,7 +90,8 @@ class Rows(unittest.TestCase):
     def test_a_need_that_may_share_takes_any_capacitor_there(self):
         mcu = FIXTURE.MCU.device
         shared = Device(mcu.kind, mcu.roles, mcu.props, mcu.evidence).needing(
-            bypass('vdd', to='gnd', farads=(80e-9, None), own=False, name='vdd', source='s'))
+            bypass('vdd', to='gnd', farads=(80e-9, None), own=False, name='vdd', source='s')
+        )
         board = FIXTURE.build(omit=('C2',))
         board.device('U1', shared)
         self.assertEqual(rows(board)[VDD]['status'], 'pass')
@@ -95,15 +105,20 @@ class Rows(unittest.TestCase):
 
     def test_an_inductor_left_out_fails_and_its_properties_are_checked(self):
         flips(self, FIXTURE.build, remove('L1'), LX, to='fail', says=('no link of its own',))
-        weak = FIXTURE.INDUCTOR.__class__('link', FIXTURE.INDUCTOR.roles, dict(FIXTURE.INDUCTOR.props, i_max=1.0),
-                                          FIXTURE.INDUCTOR.evidence)
+        weak = FIXTURE.INDUCTOR.__class__(
+            'link', FIXTURE.INDUCTOR.roles, dict(FIXTURE.INDUCTOR.props, i_max=1.0), FIXTURE.INDUCTOR.evidence
+        )
         board = FIXTURE.build()
         board.device('L1', weak)
         self.assertIn('L1 i_max is 1 A, needs 1.5 A or more', rows(board)[LX]['reason'])
 
     def test_a_need_does_not_apply_in_the_mode_its_condition_excludes(self):
-        found = {r['id']: r for r in circuit.evaluate(rewire('U2.3', 'GND')(circuit.netlists(FIXTURE.build())[0]),
-                                                       FIXTURE.build().intent)}
+        found = {
+            r['id']: r
+            for r in circuit.evaluate(
+                rewire('U2.3', 'GND')(circuit.netlists(FIXTURE.build())[0]), FIXTURE.build().intent
+            )
+        }
         self.assertEqual((found[LX]['status'], found[COUT]['status']), ('pass', 'pass'))
         self.assertIn('does not apply: U2.3 is on GND', found[LX]['reason'])
 
@@ -116,9 +131,13 @@ class Layout(unittest.TestCase):
     def test_bound_pairs_become_pin_proximities_nearest_first(self):
         data = self.compiled()
         intent = json.loads(data['intent_json'])
-        self.assertEqual({r['id']: r['check'] for r in intent['requirements'] if '@' in r['id']},
-                         dict.fromkeys((VDD + '@1', VDD + '@2', LX + '@2', COUT + '@3'), 'pin-proximity'))
-        self.assertEqual(next(i['bound'] for i in intent['circuit_support'] if i['id'] == VDD), {'U1.1': 'C2', 'U1.2': 'C1'})
+        self.assertEqual(
+            {r['id']: r['check'] for r in intent['requirements'] if '@' in r['id']},
+            dict.fromkeys((VDD + '@1', VDD + '@2', LX + '@2', COUT + '@3'), 'pin-proximity'),
+        )
+        self.assertEqual(
+            next(i['bound'] for i in intent['circuit_support'] if i['id'] == VDD), {'U1.1': 'C2', 'U1.2': 'C1'}
+        )
         pairs = {item['id']: (item['a'], item['b']) for item in intent['pin_proximity']}
         self.assertEqual(pairs[VDD + '@1'], ('U1.1', 'C2.1'))
         self.assertEqual(pairs[LX + '@2'], ('U2.2', 'L1.1'))

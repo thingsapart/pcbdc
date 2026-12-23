@@ -410,7 +410,6 @@ class Lowering(unittest.TestCase):
         self.assertEqual(lowering.power_boosts(d, check, [(0, 1, 2.0)]), [(0, 1, 4.0)])
 
 
-
 def rail_design():
     """A 1 mm rail P (root J1.1 at 1 A) feeding U1.1 (0.9 A), a pull-up R1.1 (no stated current, declared a
     resistor), an LED resistor R2.1 (0.02 A stated), a capacitor C1.1 (no current, not a resistor) and a signal
@@ -461,7 +460,9 @@ class Rails(unittest.TestCase):
         self.assertFalse(flow.rail_settings(off)['refine'])
         self.assertNotIn('rail_orders', flow.engine_settings(off))
         self.assertNotIn('polish_rails', flow.engine_settings(off))
-        on = flow.load_recipe('small', dict(rails='legacy', rail_light=True, engine_options=dict(rail_cost='0')), project=None)
+        on = flow.load_recipe(
+            'small', dict(rails='legacy', rail_light=True, engine_options=dict(rail_cost='0')), project=None
+        )
         self.assertTrue(flow.rail_settings(on)['light'] and not flow.rail_settings(on)['refine'])
         self.assertEqual(flow.engine_settings(flow.load_recipe('small', dict(rails='planned', engine_options=dict(
             rail_cost='0')), project=None))['rail_cost'], '0')  # an explicit engine option wins  # fmt: skip
@@ -481,7 +482,10 @@ class Rails(unittest.TestCase):
             )
             self.assertTrue(flow.rail_settings(flow.load_recipe('new', project=root))['planned'])
             old = flow.load_recipe('old', project=root)
-            self.assertEqual(flow.engine_settings(old), flow.engine_settings(flow.load_recipe('small', dict(rails='legacy'), project=None)))
+            self.assertEqual(
+                flow.engine_settings(old),
+                flow.engine_settings(flow.load_recipe('small', dict(rails='legacy'), project=None)),
+            )
 
     def test_light_pads_from_stated_currents_and_device_models(self):
         rows = lowering.light_pads(rail_design())
@@ -523,6 +527,7 @@ class Rails(unittest.TestCase):
         self.assertEqual(moves['shift +x 1 mm'][1]['x'], 8_000_000)
         poses[0] = engine.Pose(9_800_000, 5_000_000, 0, 0)
         self.assertNotIn('shift +x 0.5 mm', dict(lowering.rail_moves(d, poses, 0, [])))  # leaves its region
+
 
 if __name__ == '__main__':
     unittest.main()

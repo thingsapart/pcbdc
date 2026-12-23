@@ -1141,7 +1141,8 @@ class Recipe:
     hard_power_width: int = option(0, 'power_width nets keep this % of their width (co_route_power)', within=(0, 100))
     power_skeleton: bool = option(False, 'route the declared-priority power nets as their own stage first')
     rails: str = option(
-        'legacy', 'power rails as a whole: legacy, or planned at width with refined placement (docs/flow.md)',
+        'legacy',
+        'power rails as a whole: legacy, or planned at width with refined placement (docs/flow.md)',
         choices=('legacy', 'planned'),
     )
     rail_orders: int = option(None, 'planned rails: plan N net orders, keep the cheapest (0 = one order)',
@@ -1151,7 +1152,9 @@ class Recipe:
     rail_refine_orders: int = option(1, 'net orders of each plan that judges a refinement move', within=(1, 64))
     rail_refine_plans: int = option(150, 'plan budget of the rail placement refinement', within=(1, 10_000))
     rail_refine_seconds: float = option(
-        300.0, 'the refinement gives up after this long (a safety net, rail_refine_plans is its budget)', within=(0, None)
+        300.0,
+        'the refinement gives up after this long (a safety net, rail_refine_plans is its budget)',
+        within=(0, None),
     )
     rail_corridors: bool = option(None, 'room for a preferred-width trunk beside power pads (default: rails)',
                                   kind='bool')  # fmt: skip

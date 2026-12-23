@@ -33,8 +33,9 @@ class PruneTest(unittest.TestCase):
         directory = bridge.JOBS / job_id
         directory.mkdir()
         bridge.write_json(directory / 'job.json', dict(id=job_id, parent=parent))
-        bridge.write_json(directory / 'status.json', dict(id=job_id, state=state,
-                                                          finished=bridge.stamp(self.now - days_ago * DAY)))
+        bridge.write_json(
+            directory / 'status.json', dict(id=job_id, state=state, finished=bridge.stamp(self.now - days_ago * DAY))
+        )
         (directory / 'output.log').write_text('x' * 100)
         if parent:
             (bridge.JOBS / parent / 'children').mkdir(exist_ok=True)
@@ -65,8 +66,10 @@ class PruneTest(unittest.TestCase):
         self.assertEqual(trees, [['20260100-coord', '20260100-child']])
         count, size = bridge.remove_jobs(trees)
         self.assertEqual((count, size >= 200), (2, True))
-        self.assertEqual(sorted(p.name for p in bridge.JOBS.iterdir()),
-                         ['20260200-child', '20260200-coord', '20260300-child', '20260300-coord'])
+        self.assertEqual(
+            sorted(p.name for p in bridge.JOBS.iterdir()),
+            ['20260200-child', '20260200-coord', '20260300-child', '20260300-coord'],
+        )
 
     def test_command_line(self) -> None:
         self.job('20260100-old', 'finished', 30)
@@ -80,8 +83,7 @@ class PruneTest(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(bridge.main(args), 0)
         self.assertEqual([p.name for p in bridge.JOBS.iterdir()], ['20260101-new'])
-        self.assertEqual(bridge.forward(bridge.parser().parse_args(args)),
-                         ['prune', '--days', 14.0, '--keep', 0])
+        self.assertEqual(bridge.forward(bridge.parser().parse_args(args)), ['prune', '--days', 14.0, '--keep', 0])
 
 
 if __name__ == '__main__':

@@ -867,7 +867,9 @@ class Annotations:
             'signal_paths',
             rid,
             cls,
-            f'{name}: {a} to {b}' + (f' through {", ".join(parts)}' if parts else '') + ': '
+            f'{name}: {a} to {b}'
+            + (f' through {", ".join(parts)}' if parts else '')
+            + ': '
             + ', '.join([*(s for s in stated if s), 'no stub']),
             'signal-path',
             name=name,
@@ -882,7 +884,9 @@ class Annotations:
             **({} if pair is None else dict(pair=pair)),
             **({} if max_skew_mm is None else dict(max_skew_nm=round(max_skew_mm * 1e6))),
         )
-        ends = (('source', a, joints[0][0], source_within_mm), ('sink', b, joints[-1][1], sink_within_mm)) if parts else ()
+        ends = (
+            (('source', a, joints[0][0], source_within_mm), ('sink', b, joints[-1][1], sink_within_mm)) if parts else ()
+        )
         for end, pin, joint, mm in ends:
             if mm is not None:
                 self.pin_proximity(f'{rid}:{end}', pin, joint, maximum_mm=mm, target_mm=min(1.2, mm), kind='terminates',
@@ -1021,7 +1025,8 @@ class Annotations:
             'net_keepouts',
             id,
             cls,
-            f'No copper of {", ".join(names)} ' + (f'under or beside {where}' if isinstance(where, str) else f'in {name}'),
+            f'No copper of {", ".join(names)} '
+            + (f'under or beside {where}' if isinstance(where, str) else f'in {name}'),
             'net-keepout',
             nets=names,
             anchor=where if isinstance(where, str) else None,
@@ -1055,7 +1060,10 @@ class Annotations:
         every report lists it. A fact nobody has checked yet is a requirement(), not a risk."""
         if severity not in SEVERITIES:
             raise DesignError(f'risk {id}: severity is one of {", ".join(SEVERITIES)}, not {severity!r}')
-        others, who = [alternatives] if isinstance(alternatives, str) else list(alternatives), (accepted_by or '').strip()
+        others, who = (
+            [alternatives] if isinstance(alternatives, str) else list(alternatives),
+            (accepted_by or '').strip(),
+        )
         if who and severity == 'critical':
             raise DesignError(f'risk {id}: a critical fault is designed out, not accepted')
         if AGENT_NAME.match(who):
@@ -1771,7 +1779,9 @@ def _risk(item, f):
         return 'unverified', f'accepted by {item["accepted_by"]}: {item["basis"]}{considered}', evidence
     if item['severity'] in ('critical', 'major'):
         remedy = 'change the design so that it cannot happen' + (
-            '' if item['severity'] == 'critical' else ', or have the user accept it (accepted_by=, basis=, alternatives=)'
+            ''
+            if item['severity'] == 'critical'
+            else ', or have the user accept it (accepted_by=, basis=, alternatives=)'
         )
         return 'fail', f'a known {item["severity"]} fault is open: {remedy}{considered}', evidence
     return 'unverified', f'a known {item["severity"]} fault: {item["basis"] or "recorded"}{considered}', evidence

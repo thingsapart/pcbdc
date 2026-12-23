@@ -498,7 +498,9 @@ def _signal_path_measures(item, tracks, vias, pads, names) -> Report:
         legs.append(dict(net=net, length_nm=round(sum(segment_length(s) for s in own)), vias=len(drops),
                          layers=sorted({names[s[5]] for s in own}, key=names.index)))  # fmt: skip
         area += sum(segment_length(s) * s[4] for s in own) / 1e12
-        stubs += [[x, y, names[layer], net] for x, y, layer in loose_ends(own, drops, [p for p in pads if p['net'] == net])]
+        stubs += [
+            [x, y, names[layer], net] for x, y, layer in loose_ends(own, drops, [p for p in pads if p['net'] == net])
+        ]
     return dict(
         legs=legs,
         stubs=stubs,
@@ -554,12 +556,18 @@ def audit_plane_paths(design: Design, copper: Mapping[str, Any], strip_inside: C
         scope += f' ({", ".join(f"{count} {how}" for how, count in sorted(by.items()))})' if ways else ''
         if not own or not planes:
             status = 'unverified'
-            scope = f'{item["pin"]} not found on the board' if not own else f'No filled zone of {item["net"]} on another layer'
+            scope = (
+                f'{item["pin"]} not found on the board'
+                if not own
+                else f'No filled zone of {item["net"]} on another layer'
+            )
         else:
             status = 'pass' if len(ways) >= item['min_vias'] else 'fail'
             scope += f', {item["min_vias"]} needed' if status == 'fail' else ''
             scope += f'; not counted: track of {min(narrow) / 1e6:.2f} mm' if narrow and status == 'fail' else ''
-        rows.append(dict(item, plane_vias=len(ways), ways=dict(by), narrow_nm=sorted(set(narrow)), status=status, scope=scope))
+        rows.append(
+            dict(item, plane_vias=len(ways), ways=dict(by), narrow_nm=sorted(set(narrow)), status=status, scope=scope)
+        )
     return rows
 
 
@@ -645,7 +653,9 @@ def _pins_joined(net, start, cut, within):
     """{'REF.PAD'} of the pads that the copper of a net joins to the pads `start`, without the pads `cut` and what lies
     within `within` of them. A track is taken as pieces between the points where it leaves that area."""
     gone, near = {p['id'] for p in cut}, lambda at: any(_box_distance(p['box'], at) <= within for p in cut)
-    tracks = [(t['layer'], a, b, t['width'], t['id']) for t in net['tracks'] for a, b in _outside_pieces(t['a'], t['b'], near)]
+    tracks = [
+        (t['layer'], a, b, t['width'], t['id']) for t in net['tracks'] for a, b in _outside_pieces(t['a'], t['b'], near)
+    ]
     pads = [p for p in net['pads'] if p['id'] not in gone]
     vias = [v for v in net['vias'] if not near(v['at'])]
     joined = defaultdict(set)
@@ -712,7 +722,9 @@ def _in_polygon(points, at) -> bool:
 
 
 def _in_pieces(pieces, at) -> bool:
-    return any(_in_polygon(outline, at) and not any(_in_polygon(hole, at) for hole in holes) for outline, holes in pieces)
+    return any(
+        _in_polygon(outline, at) and not any(_in_polygon(hole, at) for hole in holes) for outline, holes in pieces
+    )
 
 
 def _polygon_gap(points, a, b) -> float:
@@ -741,7 +753,11 @@ def audit_net_keepouts(
         for net in item['nets']:
             mine = [s for s in tracks.get(net, ()) if s[5] in region['layers']
                     and _polygon_gap(region['points'], s[:2], s[2:4]) < s[4] / 2 - 1000]  # fmt: skip
-            holes = [v for v in vias.get(net, ()) if _polygon_gap(region['points'], v['at'], v['at']) < v['diameter'] / 2 - 1000]
+            holes = [
+                v
+                for v in vias.get(net, ())
+                if _polygon_gap(region['points'], v['at'], v['at']) < v['diameter'] / 2 - 1000
+            ]
             area = region['filled'].get(net, 0)
             if mine or holes or area:
                 inside[net] = dict(tracks=len(mine), vias=len(holes), filled_mm2=round(area, 3))
@@ -754,7 +770,9 @@ def audit_net_keepouts(
     return rows
 
 
-def open_vias_in_paste(design: Design, vias: Iterable[Mapping[str, Any]], apertures: Iterable[Mapping[str, Any]]) -> list[Report]:
+def open_vias_in_paste(
+    design: Design, vias: Iterable[Mapping[str, Any]], apertures: Iterable[Mapping[str, Any]]
+) -> list[Report]:
     """[{ref, at, drill_nm, treatment}]: the vias whose hole lies under a paste aperture, once each. apertures
     (kicad_worker.paste_apertures): {ref, points}. treatment: what Board.allow_via_in_pad states for the part."""
     treated = json.loads(design['intent_json']).get('via_treatment', {})
@@ -765,7 +783,9 @@ def open_vias_in_paste(design: Design, vias: Iterable[Mapping[str, Any]], apertu
         for a, x1, x2, y1, y2 in boxes:
             if x1 - r < x < x2 + r and y1 - r < y < y2 + r and _polygon_gap(a['points'], via['at'], via['at']) < r:
                 how = sorted(set(treated.get(a['ref'], {}).values()))
-                found.append(dict(ref=a['ref'], at=list(via['at']), drill_nm=via['drill'], treatment=how[0] if how else None))
+                found.append(
+                    dict(ref=a['ref'], at=list(via['at']), drill_nm=via['drill'], treatment=how[0] if how else None)
+                )
                 break
     return found
 

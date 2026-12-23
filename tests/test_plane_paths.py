@@ -138,7 +138,9 @@ class Verdict(unittest.TestCase):
         self.assertEqual(found['plane-path:U1.3']['status'], 'fail')
         self.assertIn('1 vias to the GND plane within 2 mm of U1.3', found['plane-path:U1.3']['reason'])
         self.assertEqual(
-            {r['id']: r for r in requirement_verdicts(design, dict(assembly_sides={}), 'x')}['plane-path:U1.3']['status'],
+            {r['id']: r for r in requirement_verdicts(design, dict(assembly_sides={}), 'x')}['plane-path:U1.3'][
+                'status'
+            ],
             'unverified',
         )
 

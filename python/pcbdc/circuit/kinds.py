@@ -368,7 +368,9 @@ def with_limits(device: Device, limits: Mapping[str, Mapping[str, Any]]) -> Devi
     ports = device.props.get('ports') or {}
     for name, added in limits.items():
         if name not in ports or set(added) - set(LIMITS):
-            raise DesignError(f'with_limits: {name} is one of {", ".join(ports) or "no port"}, limits are among {LIMITS}')
+            raise DesignError(
+                f'with_limits: {name} is one of {", ".join(ports) or "no port"}, limits are among {LIMITS}'
+            )
     changed = {name: {**p, **limits.get(name, {})} for name, p in ports.items()}
     return replace(device, props={**device.props, 'ports': changed})
 

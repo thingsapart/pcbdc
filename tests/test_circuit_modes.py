@@ -934,7 +934,13 @@ class ChargerReverseGuard(unittest.TestCase):
         g = self.board()
         self.assertNotEqual(run(g, backfed=True, guard='Q2')['status'], 'fail')
         self.assertIn('Fit a p-channel FET with its source on VBAT', run(g, backfed=True)['reason'])
-        self.assertNotIn('guard', [c['what'] for c in run(g)['evidence']['checks']])        # not backfed: as before
-        swapped = Graph(Netlist('t', {**g.netlist.parts, 'Q2': part('P', {1: 'GG', 2: 'GATE', 3: 'VBAT'})},
-                                rails={'GND': 'ground'}, devices=g.netlist.devices))
+        self.assertNotIn('guard', [c['what'] for c in run(g)['evidence']['checks']])  # not backfed: as before
+        swapped = Graph(
+            Netlist(
+                't',
+                {**g.netlist.parts, 'Q2': part('P', {1: 'GG', 2: 'GATE', 3: 'VBAT'})},
+                rails={'GND': 'ground'},
+                devices=g.netlist.devices,
+            )
+        )
         self.assertIn('source and drain are exchanged', run(swapped, backfed=True, guard='Q2')['reason'])

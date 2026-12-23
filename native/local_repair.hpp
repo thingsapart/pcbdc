@@ -256,5 +256,6 @@ std::string local_repair(Candidate &candidate,pcbdc_route_options options,uint32
     }
   } catch(const package::Deadline::Exhausted &) {stop="deadline-rolled-back";}
   std::ostringstream out;out<<"{\"status\":\""<<stop<<"\",\"geometry_committed\":"<<(committed?"true":"false")<<",\"requires_independent_check\":true,\"expansions\":"<<expansions<<",\"predicates\":"<<predicates<<",\"elapsed_s\":"<<std::chrono::duration<double>(Clock::now()-started).count()<<",\"attempts\":[";
-  for(size_t i=0;i<records.size();++i)out<<(i?",":"")<<records[i];out<<"]}";return out.str();
+  for(size_t i=0;i<records.size();++i)out<<(i?",":"")<<records[i];
+  out<<"]}";return out.str();
 }

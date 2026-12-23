@@ -20,10 +20,10 @@ from pcbdc.project import file_digest
 from tests.test_part_specs import board, index
 
 ROOT = Path(__file__).resolve().parents[1]
-BOARD_TEXT = '''(kicad_pcb (layers (0 "F.Cu" signal) (2 "B.Cu" signal) (25 "Edge.Cuts" user))
+BOARD_TEXT = """(kicad_pcb (layers (0 "F.Cu" signal) (2 "B.Cu" signal) (25 "Edge.Cuts" user))
  (footprint "a" (model "${KIPRJMOD}/libraries/Models3d/abc.step"))
  (footprint "b" (model "${KICAD10_3DMODEL_DIR}/Connector_USB.3dshapes/x.step")))
-'''
+"""
 SW = dict(id='net-class:SW', cls='hard', status='fail', scope='length 9.37 mm > 6 mm',
           evidence=dict(net='SW', kind='switch_node', length_nm=9_370_000, area_mm2=5.6, vias=0,
                         used_layers=['F.Cu']))  # fmt: skip
@@ -130,7 +130,9 @@ class Pack(unittest.TestCase):
         manifest = handoff.pack(source, self.root / 'pack', renders=False, project=self.root / 'none')
         self.assertEqual(manifest['status'], 'incomplete')
         items = self.items(manifest)
-        self.assertEqual({k for k, i in items.items() if i['blocks']}, {'board', 'check', 'part cards', 'renders', 'clean copy'})
+        self.assertEqual(
+            {k for k, i in items.items() if i['blocks']}, {'board', 'check', 'part cards', 'renders', 'clean copy'}
+        )
         self.assertIn('no .kicad_pro', items['board']['said'])
         self.assertIn('the stored check is of another file', items['check']['said'])
         self.assertIn('not made (--no-renders)', items['renders']['said'])

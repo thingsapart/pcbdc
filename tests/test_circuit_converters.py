@@ -227,8 +227,12 @@ class Reverse(unittest.TestCase):
                                 evidence=ev('BUCK-2'))  # fmt: skip
         _part(b, 'U1', 'BUCK-2', (1, 2, 3, 4), ('VBAT', 'GND', 'SW', '5V'))
         b.device('U1', step)
-        b.add(Part('10uH', 'Fixture:L', (1, 2), untyped=(1, 2), device=circuit.link(evidence=ev('L-1'))), 'L1',
-              At(0, 0), 'power').pins(**{'1': b.nets['SW'], '2': b.nets['VBAT' if topology == 'boost' else '5V']})
+        b.add(
+            Part('10uH', 'Fixture:L', (1, 2), untyped=(1, 2), device=circuit.link(evidence=ev('L-1'))),
+            'L1',
+            At(0, 0),
+            'power',
+        ).pins(**{'1': b.nets['SW'], '2': b.nets['VBAT' if topology == 'boost' else '5V']})
         b.sourcing('L1', manufacturer='Fixture', mpn='L-1')
         _part(b, 'D1', 'D-1', (1, 2), ('VBUS', '5V'))
         b.device('D1', circuit.diode(a=1, k=2, vf=(0.2, 0.5), evidence=ev('D-1')))

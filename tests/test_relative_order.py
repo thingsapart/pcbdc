@@ -68,8 +68,8 @@ class RelativeOrder(unittest.TestCase):
                 engine.options.restore(saved)
         self.assertEqual(result['status'], 'native-legalized', json.dumps(result)[:400])
         a, b = poses['A'], poses['B']
-        self.assertEqual((b['x'] - a['x'], b['y'] - a['y']), (0, 5_000_000))   # the window holds
-        self.assertNotEqual(a['x'], 10_000_000)                               # not on the occupied spot
+        self.assertEqual((b['x'] - a['x'], b['y'] - a['y']), (0, 5_000_000))  # the window holds
+        self.assertNotEqual(a['x'], 10_000_000)  # not on the occupied spot
 
 
 if __name__ == '__main__':

@@ -166,7 +166,6 @@ class CriticalNets(unittest.TestCase):
         self.assertEqual(by_area(coverage(b))['critical_nets']['covered'], 0)
 
 
-
 class Backfeed(unittest.TestCase):
     def supply(self, header=True):
         """USB in at J1 (a power source on VBUS), a diode to 5V, an output header J2 on 5V and GND (a connector
@@ -258,7 +257,9 @@ class Inventory(unittest.TestCase):
         def run(area):
             text = io.StringIO()
             with mock.patch.dict(os.environ), contextlib.redirect_stdout(text):
-                status = cli.main(['--project', str(ROOT), 'check', 'circuit_families_fixture', '--require-covered', area])
+                status = cli.main(
+                    ['--project', str(ROOT), 'check', 'circuit_families_fixture', '--require-covered', area]
+                )
             return status, text.getvalue()
 
         lines = by_area(coverage(Project.open(ROOT).module('circuit_families_fixture').build()))

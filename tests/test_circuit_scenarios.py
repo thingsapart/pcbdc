@@ -25,14 +25,23 @@ def model(device):
     """The same device with evidence that covers it."""
     from dataclasses import replace
 
-    return replace(device, evidence=Evidence('M', 'X', 'fixture', source='sheet', reviewed='test', checked=('pads', 'electrical')))
+    return replace(
+        device, evidence=Evidence('M', 'X', 'fixture', source='sheet', reviewed='test', checked=('pads', 'electrical'))
+    )
 
 
 def sensing(before_diode=True, adc=ADC, io=IO, clamp=45.0, parts=(), outside=True):
     """J1 pack -> D1 -> VP (U2 regulator, D2 TVS); a 100k/10k divider to U1.adc from the pack, or from VP; J2 -> U1.rx."""
     b = Board('scenarios', layers=2)
     n = {name: b.net(name) for name in ('VBAT', 'VP', '3V3', 'GND', 'SENSE', 'RX')}
-    mcu = ic(dict(vdd=port(1, 'supply', abs_max=4.0), gnd=port(2, 'ground'), adc=port(3, 'input', **adc), rx=port(4, 'input', **io)))
+    mcu = ic(
+        dict(
+            vdd=port(1, 'supply', abs_max=4.0),
+            gnd=port(2, 'ground'),
+            adc=port(3, 'input', **adc),
+            rx=port(4, 'input', **io),
+        )
+    )
     reg = ic(dict(vin=port(1, 'supply', abs_max=60.0), gnd=port(2, 'ground'), out=port(3, 'supply', abs_max=6.0)))
     rows = [
         ('J1', connector((1, 2)), ('VBAT', 'GND')), ('J2', connector((1, 2)), ('RX', 'GND')),
@@ -44,9 +53,9 @@ def sensing(before_diode=True, adc=ADC, io=IO, clamp=45.0, parts=(), outside=Tru
     ]  # fmt: skip
     for i, (ref, device, nets) in enumerate(rows):
         pads = tuple(range(1, len(nets) + 1))
-        b.add(Part(ref, 'Fixture:X', pads, untyped=pads, device=device and model(device)), ref, At(10 * i, 0), 'x').pins(
-            **{str(p): n[net] if net in n else n.setdefault(net, b.net(net)) for p, net in zip(pads, nets)}
-        )
+        b.add(
+            Part(ref, 'Fixture:X', pads, untyped=pads, device=device and model(device)), ref, At(10 * i, 0), 'x'
+        ).pins(**{str(p): n[net] if net in n else n.setdefault(net, b.net(net)) for p, net in zip(pads, nets)})
         b.sourcing(ref, manufacturer='M', mpn='X')
     b.rail(n['VBAT'], n['VP'], n['3V3'], n['GND'])
     s = b.circuit.scenarios()
@@ -59,7 +68,9 @@ def sensing(before_diode=True, adc=ADC, io=IO, clamp=45.0, parts=(), outside=Tru
 
 
 def pack(s, **states):
-    s.outside('J1.1', 'pack', reason='6S', **(states or dict(normal=(6.6, 25.2), absent=None, reversed=-25.2, surge=45.4)))
+    s.outside(
+        'J1.1', 'pack', reason='6S', **(states or dict(normal=(6.6, 25.2), absent=None, reversed=-25.2, surge=45.4))
+    )
 
 
 def result(b):
@@ -82,7 +93,9 @@ class TheFault(unittest.TestCase):
         self.assertIn('U1.adc (SENSE) is at -2.29 V below its -0.5 V, pack reversed, board on', row['reason'])
         self.assertIn('is at 4.13 V above its 3.8 V, pack surge, board on', row['reason'])
         self.assertIn('is at 4.13 V with its own supply off, above its 0.5 V, pack surge, board off', row['reason'])
-        self.assertEqual(adc['failing'], 6)  # board on and off: surge, reversed; board off: 6.6 V (0.6 V at the pin) and 25.2 V
+        self.assertEqual(
+            adc['failing'], 6
+        )  # board on and off: surge, reversed; board off: 6.6 V (0.6 V at the pin) and 25.2 V
         self.assertEqual(pins['U2.vin']['status'], 'pass')
 
     def test_behind_the_diode_only_the_unpowered_chip_is_left(self):
@@ -116,15 +129,18 @@ class TheFault(unittest.TestCase):
         pack(s)
         self.assertEqual(result(b)[0]['status'], 'fail')
 
-
     def test_mutations(self):
         def build():
             b, _, s = sensing(before_diode=False, adc=dict(ADC, abs_max_unpowered=3.0), clamp=30.0)
             pack(s)
             return b
 
-        flips(self, build, rewire('R1.1', 'VBAT'), ROW, to='fail', says=['U1.adc', 'pack reversed'])  # the tap ahead of D1
-        flips(self, build, remodel('D2', None), ROW, to='fail', says=['pack surge'], also=['circuit:part-evidence'])  # no clamp
+        flips(
+            self, build, rewire('R1.1', 'VBAT'), ROW, to='fail', says=['U1.adc', 'pack reversed']
+        )  # the tap ahead of D1
+        flips(
+            self, build, remodel('D2', None), ROW, to='fail', says=['pack surge'], also=['circuit:part-evidence']
+        )  # no clamp
 
 
 class MissingFacts(unittest.TestCase):
@@ -146,7 +162,9 @@ class MissingFacts(unittest.TestCase):
         self.assertIn("othing says what the equipment at J2.1 does: s.outside('J2.1'", row['reason'])
 
     def test_a_pad_the_model_leaves_out_and_a_part_without_a_model(self):
-        b, n, s = sensing(parts=(('U3', ic(dict(vdd=port(1, 'supply'), gnd=port(2, 'ground'))), ('3V3', 'GND', 'RX')),), outside=False)
+        b, n, s = sensing(
+            parts=(('U3', ic(dict(vdd=port(1, 'supply'), gnd=port(2, 'ground'))), ('3V3', 'GND', 'RX')),), outside=False
+        )
         pack(s, normal=5.0)
         s.outside('J2.1', 'receiver', drives=3.3, reason='t')
         self.assertIn('U3.3 (RX) is at 3.3 V', result(b)[1]['U3.3']['reason'])
@@ -183,7 +201,11 @@ class MissingFacts(unittest.TestCase):
         s.never({'pack': 'upside-down'}, reason='t')
         row, _ = result(b)
         self.assertEqual(row['status'], 'fail')
-        for words in ('VBAT is given twice, by outside charger and pack', 'upplies odd does not say what 3V3 is', 'ever names pack upside-down'):
+        for words in (
+            'VBAT is given twice, by outside charger and pack',
+            'upplies odd does not say what 3V3 is',
+            'ever names pack upside-down',
+        ):
             self.assertIn(words, row['reason'])
         with self.assertRaisesRegex(DesignError, 'the name is taken'):
             pack(s, normal=5.0)

@@ -36,7 +36,9 @@ class Sources(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(P, 'load_board'):
             root = Path(tmp)
             (root / 'panels').mkdir()
-            (root / 'panels/boards.json').write_text(json.dumps(dict(core=dict(board='core_v2', source='runs/r/x.kicad_pcb'))))
+            (root / 'panels/boards.json').write_text(
+                json.dumps(dict(core=dict(board='core_v2', source='runs/r/x.kicad_pcb')))
+            )
             b = P.Panel('test', root).board('core')
             self.assertEqual((b.name, b.source), ('core_v2', root / 'runs/r/x.kicad_pcb'))
             with self.assertRaisesRegex(ValueError, 'no source given'):
@@ -122,8 +124,10 @@ class Tabs(unittest.TestCase):
 
     def test_tabs_are_as_wide_as_fits(self):
         # the middle tab's share of the side (about x 34-66) is blocked but for a 3 mm gap at x 46.5-49.5
-        parts = [dict(ref='U1', placed=True, courtyard=(30, 17, 46.5, 19.6), pads=[]),
-                 dict(ref='U2', placed=True, courtyard=(49.5, 17, 70, 19.6), pads=[])]
+        parts = [
+            dict(ref='U1', placed=True, courtyard=(30, 17, 46.5, 19.6), pads=[]),
+            dict(ref='U2', placed=True, courtyard=(49.5, 17, 70, 19.6), pads=[]),
+        ]
         a, b = board('a', rect(0, 0, 100, 20), parts), board('b', rect(0, 22, 100, 42), prefix='B_')
         tabs, sides = P.plan_tabs(panel(a, b))
         middle = sorted(tabs, key=lambda t: t['centre'][0])[1]

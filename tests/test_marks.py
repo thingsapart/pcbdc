@@ -31,16 +31,28 @@ class Needs(unittest.TestCase):
         self.assertTrue(needs_mark(SOT23, {'1': 'g', '2': 's', '3': 'd'})[0])
 
     def test_pads_with_the_same_number_or_net_make_a_turn_harmless(self):
-        switch = [('1', 'A', -3, -1.85, 1, 1), ('1', 'A', 3, -1.85, 1, 1), ('2', 'B', -3, 1.85, 1, 1), ('2', 'B', 3, 1.85, 1, 1)]
+        switch = [
+            ('1', 'A', -3, -1.85, 1, 1),
+            ('1', 'A', 3, -1.85, 1, 1),
+            ('2', 'B', -3, 1.85, 1, 1),
+            ('2', 'B', 3, 1.85, 1, 1),
+        ]
         self.assertTrue(needs_mark(switch, None)[0])  # a half turn swaps rows A and B
-        rows = [('1', 'A', -3, -1.85, 1, 1), ('2', 'A', 3, -1.85, 1, 1), ('3', 'A', -3, 1.85, 1, 1), ('4', 'A', 3, 1.85, 1, 1)]
+        rows = [
+            ('1', 'A', -3, -1.85, 1, 1),
+            ('2', 'A', 3, -1.85, 1, 1),
+            ('3', 'A', -3, 1.85, 1, 1),
+            ('4', 'A', 3, 1.85, 1, 1),
+        ]
         self.assertFalse(needs_mark(rows, None)[0])
         self.assertFalse(needs_mark([('1', 'X', 0, 0, 1, 1)], None)[0])
 
 
 def sot23_at(x, y, ref='Q1'):
     pads = [(n, Box(x + px - w / 2, y + py - h / 2, x + px + w / 2, y + py + h / 2)) for n, _, px, py, w, h in SOT23]
-    return Part(ref, pads, body=Box(x - 0.65, y - 1.45, x + 0.65, y + 1.45), courtyard=Box(x - 2.1, y - 1.7, x + 2.1, y + 1.7))
+    return Part(
+        ref, pads, body=Box(x - 0.65, y - 1.45, x + 0.65, y + 1.45), courtyard=Box(x - 2.1, y - 1.7, x + 2.1, y + 1.7)
+    )
 
 
 class Place(unittest.TestCase):

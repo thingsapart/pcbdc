@@ -63,7 +63,9 @@ def commands() -> list[Command]:
         Command(
             'summary', 'what a run found and what to do next: summary.md of a run directory (pcbdc.diagnose)', summary
         ),
-        Command('quality', 'route quality of the routed boards of a run, measured from the files (pcbdc.diagnose)', quality),
+        Command(
+            'quality', 'route quality of the routed boards of a run, measured from the files (pcbdc.diagnose)', quality
+        ),
         Command('compile', 'compile a board of the project into a bundle directory', compile_board, compile_options),
         Command('circuit', 'circuit report of a board or a system (pcbdc.circuit)', circuit),
         Command('sim', 'simulate the declared analyses of a board with ngspice (pcbdc.sim)', sim),
@@ -76,7 +78,11 @@ def commands() -> list[Command]:
             'finish', 'one finishing case with the default policy; `run` is the full recipe', finish, finish_options
         ),
         Command('panel', 'several checked boards on one panel: tabs, mouse bites, channels (pcbdc.panel)', panel),
-        Command('export', 'fabrication and assembly files of a checked board or panel, with a manifest (pcbdc.export)', export),
+        Command(
+            'export',
+            'fabrication and assembly files of a checked board or panel, with a manifest (pcbdc.export)',
+            export,
+        ),
         Command('handoff', 'review pack of a routed board and whether it is complete (pcbdc.handoff)', handoff),
         Command('clean', 'list or delete generated directories that nothing current uses (pcbdc.clean)', clean),
         Command('benchmark', 'time repeated geometry queries on a bundle', benchmark, benchmark_options),

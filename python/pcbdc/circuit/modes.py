@@ -864,7 +864,7 @@ def _ratings(graph, mode, p):
     said = ', '.join(seen) or 'not solved'
     check = dict(what='ratings', ref=ref, value=said, note=f'{ref}: {said}')
     checks = _settle(check, found, failures)
-    if gaps and checks[0]['status'] != 'fail':        # a missing rating before any other gap: it is the remedy
+    if gaps and checks[0]['status'] != 'fail':  # a missing rating before any other gap: it is the remedy
         checks[0] = missing(checks[0], *gaps)
     elif checks[0]['status'] == 'pass':
         claim = graph.claim(ref, 'electrical', ('vgs_max', 'vds_max'))

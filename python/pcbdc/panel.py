@@ -137,8 +137,9 @@ class Panel:
         self.fill = False
         self.tabs: Optional[Tabs] = Tabs()
 
-    def board(self, name: str, source: Optional[str | Path] = None, prefix: Optional[str] = None,
-              rotation: int = 0) -> PanelBoard:
+    def board(
+        self, name: str, source: Optional[str | Path] = None, prefix: Optional[str] = None, rotation: int = 0
+    ) -> PanelBoard:
         """Add a checked board: a seed directory (its final/ or the given round's), a final/ directory or the
         .kicad_pcb itself, relative to the project. Without a source, `name` is looked up in the project's
         panels/boards.json: {name: {"board": board name, "source": path}}, so that a definition can ask for 'core'
@@ -195,7 +196,9 @@ def board_design(board: Path) -> Report:
     request = json.loads(board.with_suffix('.request.json').read_text())
     bundle = Path(request['bundle'])
     if not bundle.is_dir():  # written on another machine: the run's bundles/ folder holds it by name
-        bundle = next((d / 'bundles' / bundle.name for d in board.parents if (d / 'bundles' / bundle.name).is_dir()), bundle)
+        bundle = next(
+            (d / 'bundles' / bundle.name for d in board.parents if (d / 'bundles' / bundle.name).is_dir()), bundle
+        )
     return json.loads((bundle / 'design.json').read_text())
 
 
@@ -250,7 +253,10 @@ def footprint_boxes(text: str) -> list[Report]:
         for kind in ('fp_line', 'fp_rect', 'fp_poly', 'fp_circle', 'fp_arc'):
             for g in _items(fp, kind):
                 if f'"{side}.CrtYd"' in g:
-                    court += [to_board(float(u), float(v)) for u, v in re.findall(r'\((?:start|end|mid|xy|center) ([-\d.]+) ([-\d.]+)\)', g)]
+                    court += [
+                        to_board(float(u), float(v))
+                        for u, v in re.findall(r'\((?:start|end|mid|xy|center) ([-\d.]+) ([-\d.]+)\)', g)
+                    ]
         pads = []
         for p in _items(fp, 'pad'):
             pa = re.search(r'\(at ([-\d.]+) ([-\d.]+)(?: ([-\d.]+))?\)', p)
@@ -265,8 +271,15 @@ def footprint_boxes(text: str) -> list[Report]:
             pads.append((cx - (r or w / 2), cy - (r or h / 2), cx + (r or w / 2), cy + (r or h / 2)))
         box = None
         if court:
-            box = (min(p[0] for p in court), min(p[1] for p in court), max(p[0] for p in court), max(p[1] for p in court))
-        out.append(dict(ref=ref.group(1) if ref else '', placed='exclude_from_pos_files' not in fp, courtyard=box, pads=pads))
+            box = (
+                min(p[0] for p in court),
+                min(p[1] for p in court),
+                max(p[0] for p in court),
+                max(p[1] for p in court),
+            )
+        out.append(
+            dict(ref=ref.group(1) if ref else '', placed='exclude_from_pos_files' not in fp, courtyard=box, pads=pads)
+        )
     return out
 
 
@@ -356,7 +369,9 @@ def free_sides(panel: Panel) -> list[Report]:
                         runs.append(dict(board=i, a=a, d=d, n=n, t0=start, t1=t, facing=current))
                     current, start = facing, t
             runs.append(dict(board=i, a=a, d=d, n=n, t0=start, t1=length - 0.25, facing=current))
-    return [r for r in runs if r['facing'] is not None and not (isinstance(r['facing'], int) and r['facing'] < r['board'])]
+    return [
+        r for r in runs if r['facing'] is not None and not (isinstance(r['facing'], int) and r['facing'] < r['board'])
+    ]
 
 
 def facing_at(p, n, own, outlines, gap, box, panel):
@@ -456,7 +471,9 @@ def plan_tabs(panel: Panel) -> tuple[list[Report], list[Report]]:
         for c, w in chosen:
             tabs.append(dict(board=run['board'], facing=run['facing'], centre=(a[0] + d[0] * c, a[1] + d[1] * c), d=d, n=n,
                              width=w))  # fmt: skip
-        sides.append(dict(run_report(run, panel), asked=len(targets), placed=len(chosen), widths=[w for _, w in chosen]))
+        sides.append(
+            dict(run_report(run, panel), asked=len(targets), placed=len(chosen), widths=[w for _, w in chosen])
+        )
     return tabs, sides
 
 
@@ -581,7 +598,7 @@ def tab_probes(panel: Panel, tabs: Sequence[Report]) -> list[Point]:
 def support(panel: Panel, tabs: Sequence[Report], outline: Report) -> Report:
     """Per board: tabs, width, sides, spread, lever, critical tabs and warnings (module notes above)."""
     where, pieces = outline['probes'], outline['apart']
-    board_piece = where[2 * len(tabs):]
+    board_piece = where[2 * len(tabs) :]
     names = {piece: b.name for piece, b in zip(board_piece, panel.boards)}
     links = []
     for k, tab in enumerate(tabs):
@@ -591,8 +608,12 @@ def support(panel: Panel, tabs: Sequence[Report], outline: Report) -> Report:
     # waste pieces joined to one other piece only hold nothing
     live = set(range(len(pieces)))
     while True:
-        dead = {p for p in live if p not in names and len({q for a, b, _ in links for q in (a, b)
-                                                           if p in (a, b) and q != p and q in live}) <= 1}
+        dead = {
+            p
+            for p in live
+            if p not in names
+            and len({q for a, b, _ in links for q in (a, b) if p in (a, b) and q != p and q in live}) <= 1
+        }
         if not dead:
             break
         live -= dead
@@ -654,7 +675,7 @@ def support(panel: Panel, tabs: Sequence[Report], outline: Report) -> Report:
 
 def idle_tabs(panel: Panel, tabs: Sequence[Report], outline: Report) -> set:
     """Indices of the tabs that only tie waste pieces holding nothing (joined to one other piece) to the panel."""
-    where, boards = outline['probes'], set(outline['probes'][2 * len(tabs):])
+    where, boards = outline['probes'], set(outline['probes'][2 * len(tabs) :])
     pieces = {p for k in range(len(tabs)) for p in where[2 * k : 2 * k + 2] if p >= 0}
     neighbours = {p: {q for k in range(len(tabs)) for q in where[2 * k : 2 * k + 2] if p in where[2 * k : 2 * k + 2] and q != p}
                   for p in pieces}  # fmt: skip
@@ -682,7 +703,20 @@ def vcut_lines(panel: Panel) -> list[tuple[Point, Point]]:
 # ---- Part 5: composition ----
 
 
-COPIED = ('footprint', 'segment', 'arc', 'via', 'zone', 'gr_line', 'gr_rect', 'gr_poly', 'gr_arc', 'gr_circle', 'gr_text', 'gr_curve')
+COPIED = (
+    'footprint',
+    'segment',
+    'arc',
+    'via',
+    'zone',
+    'gr_line',
+    'gr_rect',
+    'gr_poly',
+    'gr_arc',
+    'gr_circle',
+    'gr_text',
+    'gr_curve',
+)
 
 
 def top_level(text: str) -> list[str]:
@@ -751,7 +785,12 @@ def copy_item(item: str, b: PanelBoard) -> str:
     k = kind(item)
     if k == 'footprint':
         item = _shift_footprint(item, b.dx, b.dy)
-        item = re.sub(r'\(property "Reference" "([^"]*)"', lambda m: f'(property "Reference" "{b.prefix}{m.group(1)}"', item, count=1)
+        item = re.sub(
+            r'\(property "Reference" "([^"]*)"',
+            lambda m: f'(property "Reference" "{b.prefix}{m.group(1)}"',
+            item,
+            count=1,
+        )
     elif k == 'zone':
         item = _shift(item, b.dx, b.dy, ('xy',))
         item = re.sub(r'\(name "([^"]*)"\)', lambda m: f'(name "{b.prefix}{m.group(1)}")', item)
@@ -860,13 +899,20 @@ def drc(board: Path, boards: Sequence[PanelBoard] = ()) -> Report:
     data = json.loads(report.read_text())
     declared = []
     for b in boards:
-        renamed = dict(name=b.design['name'], allowed_overlaps=b.design.get('allowed_overlaps', []),
-                       components=[dict(c, reference=b.prefix + c['reference']) for c in b.design['components']])
+        renamed = dict(
+            name=b.design['name'],
+            allowed_overlaps=b.design.get('allowed_overlaps', []),
+            components=[dict(c, reference=b.prefix + c['reference']) for c in b.design['components']],
+        )
         declared += declared_overlap_errors(renamed, data.get('violations', []))
     left = [v for v in data.get('violations', []) if v not in declared]
     count = lambda severity: dict(sorted(_counter(v['type'] for v in left if v.get('severity') == severity).items()))
-    return dict(errors=count('error'), warnings=count('warning'), unconnected=len(data.get('unconnected_items', [])),
-                declared_overlaps=len(declared))
+    return dict(
+        errors=count('error'),
+        warnings=count('warning'),
+        unconnected=len(data.get('unconnected_items', [])),
+        declared_overlaps=len(declared),
+    )
 
 
 def _counter(values) -> dict:
@@ -902,8 +948,18 @@ def build(definition: Path, output: Path, root: Path) -> Report:
             b.copy = output / 'turned' / f'{b.name}-r{b.rotation}.kicad_pcb'
             b.copy.parent.mkdir(exist_ok=True)
             turn_request = b.copy.with_suffix('.request.json')
-            turn_request.write_text(json.dumps(dict(mode='rotate', board=str(b.source), angle=b.rotation,
-                                                    output=str(b.copy), result=str(b.copy.with_suffix('.json')))) + '\n')
+            turn_request.write_text(
+                json.dumps(
+                    dict(
+                        mode='rotate',
+                        board=str(b.source),
+                        angle=b.rotation,
+                        output=str(b.copy),
+                        result=str(b.copy.with_suffix('.json')),
+                    )
+                )
+                + '\n'
+            )
             KICAD_WORKER.call(turn_request, 300)
             load_board(b)
     tabs, sides = plan_tabs(panel)
@@ -945,8 +1001,17 @@ def build(definition: Path, output: Path, root: Path) -> Report:
 # ---- Part 6: exporting a panel ----
 
 
-def export_panel(folder: Path, output: Path, *, house='jlcpcb', quote_only=False, selections=None,
-                 add_source_assignments=False, assembly=None, orientations=None) -> Report:
+def export_panel(
+    folder: Path,
+    output: Path,
+    *,
+    house='jlcpcb',
+    quote_only=False,
+    selections=None,
+    add_source_assignments=False,
+    assembly=None,
+    orientations=None,
+) -> Report:
     """The manufacturing package of a built panel (pcbdc.export.export with a panel directory): Gerber and drill
     files of the panel board, BOM and CPL of every board's assembled parts under its prefix, at the house's pose
     (orientations). The gate: the panel's DRC, and each board's own stored check as for a single board.
@@ -1008,9 +1073,11 @@ def export_panel(folder: Path, output: Path, *, house='jlcpcb', quote_only=False
         rows = {r['Ref']: r for r in csv.DictReader(io.StringIO(target.read_text()))}
         target.unlink()
         fitted = [r for r in records if r['category'] == 'assembly']
-        wrong = [r['ref'] for r in fitted if r['ref'] not in rows or not ex._same_place(rows[r['ref']], poses[r['ref']])]
+        wrong = [
+            r['ref'] for r in fitted if r['ref'] not in rows or not ex._same_place(rows[r['ref']], poses[r['ref']])
+        ]
         if wrong:
-            raise ex.ExportError('panel positions differ from the boards\' poses: ' + ', '.join(wrong[:20]))
+            raise ex.ExportError("panel positions differ from the boards' poses: " + ', '.join(wrong[:20]))
         cpl = ex.cpl_rows(fitted, rows, rules, orient.load(orientation_path))
         unverified = cpl.pop()
         if unverified and not quote_only:
@@ -1065,7 +1132,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     from pcbdc.project import Project
 
     p = argparse.ArgumentParser(prog='pcbdc panel', description=__doc__.split('\n\n')[0])
-    p.add_argument('name', help="panel definition: panels/NAME.py of the project, or a path to a .py file")
+    p.add_argument('name', help='panel definition: panels/NAME.py of the project, or a path to a .py file')
     p.add_argument('-o', '--output', type=Path, required=True, help='directory for the panel board and panel.json')
     a = p.parse_args(argv)
     root = Project.open().root
@@ -1075,14 +1142,18 @@ def main(argv: Sequence[str] | None = None) -> int:
           f'{manifest["tab_count"]} tabs, DRC {manifest["drc"]}')  # fmt: skip
     for s in manifest['sides']:
         if s['placed'] < s['asked']:
-            print(f'  {s["board"]} -> {s["facing"]} at {s["start"]}, {s["length"]} mm: {s["placed"]} of {s["asked"]} tabs')
+            print(
+                f'  {s["board"]} -> {s["facing"]} at {s["start"]}, {s["length"]} mm: {s["placed"]} of {s["asked"]} tabs'
+            )
     for name, s in manifest['support']['boards'].items():
         print(f'  {name}: {s["tabs"]} tabs, {s["tab_width_mm"]} mm on {s["sides"]} sides, lever {s["lever_ratio"]}'
               + ''.join(f'\n    WARNING {w}' for w in s['warnings']))  # fmt: skip
     idle = [w for w in manifest['support']['waste'] if not w['holds']]
     if idle:
-        print(f'  {len(idle)} waste piece(s) held by one piece only (they hold nothing): '
-              + ', '.join(str(w['bbox']) for w in idle))
+        print(
+            f'  {len(idle)} waste piece(s) held by one piece only (they hold nothing): '
+            + ', '.join(str(w['bbox']) for w in idle)
+        )
     return 0
 
 

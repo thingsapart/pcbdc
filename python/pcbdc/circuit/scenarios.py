@@ -89,7 +89,9 @@ class Scenarios:
     def __init__(self, scope: Spec, reason: str = '', cls: RequirementClass = 'hard') -> None:
         self._scope, self.data = scope, dict(sources=[], boards={}, never=[])
         text = 'Every IC pin an outside contact reaches stays within its limits in every scenario'
-        scope.declare(KEY, ROW, cls, text + (f': {reason}' if reason else ''), scenarios=self.data, source=authored_at())
+        scope.declare(
+            KEY, ROW, cls, text + (f': {reason}' if reason else ''), scenarios=self.data, source=authored_at()
+        )
 
     def outside(
         self,
@@ -119,7 +121,9 @@ class Scenarios:
             for state, seconds in lasts_s.items():
                 fine = isinstance(seconds, (int, float)) and not isinstance(seconds, bool) and 0 < seconds < math.inf
                 if values.get(state) is None or not fine:
-                    raise DesignError(f'outside {name}: lasts_s gives seconds above 0 for a state with volts, not {state}: {seconds!r}')
+                    raise DesignError(
+                        f'outside {name}: lasts_s gives seconds above 0 for a state with volts, not {state}: {seconds!r}'
+                    )
             source['lasts_s'] = {state: float(seconds) for state, seconds in lasts_s.items()}
         self.data['sources'].append(source)
         return self
@@ -176,7 +180,9 @@ def judge_pin(limits: Mapping[str, Any] | None, low: float, high: float, supplie
     if limits is None:
         fine = low >= -SLACK_V and high <= SLACK_V
         return PinLimit('ok') if fine else PinLimit('missing', max(high, -low), 'a port for this pad, with its limits,')
-    found = [_against(limits, low, high, supply) for supply in dict.fromkeys(supplies)] or [_against(limits, low, high, None)]
+    found = [_against(limits, low, high, supply) for supply in dict.fromkeys(supplies)] or [
+        _against(limits, low, high, None)
+    ]
     if len({(f.kind == 'ok', f.kind == 'missing') for f in found}) > 1:
         return PinLimit('missing', high, 'supply= (the supply port its limits refer to)')
     return max(found, key=lambda f: f.over)
@@ -191,7 +197,9 @@ def _against(limits, low, high, supply):
     read = ('abs_min',) if low < -SLACK_V else ()
     if high <= SLACK_V:
         return PinLimit('ok', uses=read)
-    stated = {k: limits[k] for k in ('abs_max', 'abs_max_over_supply', 'abs_max_unpowered') if limits.get(k) is not None}
+    stated = {
+        k: limits[k] for k in ('abs_max', 'abs_max_over_supply', 'abs_max_unpowered') if limits.get(k) is not None
+    }
     off = supply is not None and supply <= OFF_V
     tops = {}
     if off and 'abs_max_unpowered' in stated:  # stated for this very case: it stands above 'supply + 0.5 V'
@@ -201,7 +209,9 @@ def _against(limits, low, high, supply):
     if 'abs_max' in stated and not off:
         tops['abs_max'] = stated['abs_max']
     if off and not tops:
-        return PinLimit('missing', high, 'abs_max_unpowered= or abs_max_over_supply= (what the pin takes while its supply is off)')
+        return PinLimit(
+            'missing', high, 'abs_max_unpowered= or abs_max_over_supply= (what the pin takes while its supply is off)'
+        )
     if not tops:
         if supply is not None and high <= supply + SLACK_V:
             return PinLimit('ok', uses=read)
@@ -312,7 +322,10 @@ class Judge:
     def __init__(self, graph: Graph, data: Mapping[str, Any]) -> None:
         self.graph, self.never, self.problems = graph, data['never'], []
         self.flows, self.clamps, self.clamped = _flows(graph), _clamps(graph), {}
-        self.filtered, self.rests = {}, {}  # {pin name: (volts, words) of its filter}, {(pin name, given volts): _settled}
+        self.filtered, self.rests = (
+            {},
+            {},
+        )  # {pin name: (volts, words) of its filter}, {(pin name, given volts): _settled}
         self.bare = copy.copy(graph)  # for the solver: a supply no scenario gives is solved, not asked for
         self.bare.rails = {}
         self.grounds = {node for node, kind in graph.rails.items() if kind == 'ground'}
@@ -331,7 +344,9 @@ class Judge:
         self.driven = set().union(*self.at.values())
         for name, nodes in self.at.items():
             for other in [o for o in self.at if o > name and nodes & self.at[o]]:
-                self._problem(f'{", ".join(sorted(nodes & self.at[other]))} is given twice, by outside {name} and {other}')
+                self._problem(
+                    f'{", ".join(sorted(nodes & self.at[other]))} is given twice, by outside {name} and {other}'
+                )
         known = {**{name: set(s['states']) for name, s in self.sources.items()}, BOARD: set(self.boards)}
         for item in self.never:
             for name, state in item['states'].items():
@@ -346,7 +361,9 @@ class Judge:
         for state, rails in declared.items():
             for net in nets if rails is not None else ():
                 if net not in rails:
-                    self._problem(f'supplies {state} does not say what {net} is: give its volts, or None when nothing drives it')
+                    self._problem(
+                        f'supplies {state} does not say what {net} is: give its volts, or None when nothing drives it'
+                    )
         return {state: dict.fromkeys(nets, [0.0, 0.0]) if rails is None else rails for state, rails in declared.items()} \
             or {'as solved': {}}  # fmt: skip
 
@@ -376,11 +393,19 @@ class Judge:
                         for node, (volts, ref) in sorted(self.clamped.items()))  # fmt: skip
         said += ''.join(f'; {words}' for _, (_, words) in sorted(self.filtered.items()))
         said += ''.join(f'; left out: {_states(item["states"])} ({item["reason"]})' for item in self.never)
-        lead = dict(what='scenarios', combinations=count, clamps=sorted(ref for _, ref in self.clamped.values()), note=said + '.')
+        lead = dict(
+            what='scenarios',
+            combinations=count,
+            clamps=sorted(ref for _, ref in self.clamped.values()),
+            note=said + '.',
+        )
         if not self.sources:
             lead['reason'] = ("nothing outside is described: s.outside('REF.PIN', NAME, STATE=volts, reason=...) for every "
                               'connector contact')  # fmt: skip
-        return [dict(lead, status='pass' if self.sources else 'unverified'), *sorted(found, key=lambda c: (c['ref'], c['port']))]
+        return [
+            dict(lead, status='pass' if self.sources else 'unverified'),
+            *sorted(found, key=lambda c: (c['ref'], c['port'])),
+        ]
 
     def _too_many(self, pin, sources):
         reason = (f'{pin.name} ({pin.node}) hangs together with {", ".join(sources)}: more than {COMBINATIONS} combinations. Declare '
@@ -485,9 +510,16 @@ class Judge:
                 if UNKNOWN in (high, -low):
                     found = [(low, high, PinLimit('contact'))]
                 else:
-                    found = [(low, high, judge_pin(pin.limits, low, high, [given.get(node, 0.0) for node in pin.supplies]))]
+                    found = [
+                        (low, high, judge_pin(pin.limits, low, high, [given.get(node, 0.0) for node in pin.supplies]))
+                    ]
                     free = {pin.node, *pin.supplies} - given.keys()
-                    if found[0][2].kind != 'ok' and free and pin.limits and not self._own_supply(pin, nodes, given, low, high):
+                    if (
+                        found[0][2].kind != 'ok'
+                        and free
+                        and pin.limits
+                        and not self._own_supply(pin, nodes, given, low, high)
+                    ):
                         solved = self._solve(pin, nodes, given, low, high)
                         if any(limit.kind != 'ok' for _, _, limit in solved['found']):
                             self._in_time(pin, nodes, states, given, around, solved)
@@ -508,7 +540,10 @@ class Judge:
     def _solve(self, pin, nodes, given, low, high):
         """The pin's voltage and its supply's in the DC solution: {found: [(low, high, PinLimit)], gaps, claims}. It is held
         within the bounds: the leakage the solver draws out of a net cannot take it below what drains it."""
-        graph, asked = self.graph, list(dict.fromkeys((pin.node, *(node for node in pin.supplies if node not in given))))
+        graph, asked = (
+            self.graph,
+            list(dict.fromkeys((pin.node, *(node for node in pin.supplies if node not in given)))),
+        )
         ports = {
             f'{e.ref}.{graph.role(e)}': 'released'
             for e in graph.elements
@@ -545,7 +580,6 @@ class Judge:
                 limit = judge_pin(pin.limits, volts, volts, own)
                 out['found'].append((volts, volts, _through_clamps(pin.limits, limit, sample['ohms'].get(pin.node))))
         return out
-
 
     def _in_time(self, pin, nodes, states, given, around, solved):
         """An event that breaks a limit in the DC solution, seen through the filter at the pin. Adds to `solved` how long
@@ -609,7 +643,9 @@ class Judge:
                 if any(v > (given[n] if up else -given[n]) for n, v in at.items()):
                     return None
                 (found if volts else unknown).append((volts, at))
-        if not found or not all(any(all(v <= other[n] for n, v in at.items()) for _, other in found) for _, at in unknown):
+        if not found or not all(
+            any(all(v <= other[n] for n, v in at.items()) for _, other in found) for _, at in unknown
+        ):
             return None
         return (max if up else min)(v for volts, _ in found for v in volts)
 
@@ -701,8 +737,11 @@ class _Verdict:
                              f"does: s.outside('{contact}', NAME, STATE=volts, reason=...)"))  # fmt: skip
         claims = [*([graph.claim(part, 'electrical', sorted(self.uses))] if self.uses else ()), *self.claims, *blind]
         claims += [u for u in end.get('unverified', ())]
-        return settle(dict(check, answered=not gaps and not blind), [dict(c, status=c.get('status', 'unverified')) for c in claims], gaps)
-
+        return settle(
+            dict(check, answered=not gaps and not blind),
+            [dict(c, status=c.get('status', 'unverified')) for c in claims],
+            gaps,
+        )
 
     def _in_time(self):
         """The words for how long the filter at the pin keeps it within its limit in an event."""
@@ -724,7 +763,13 @@ def _states(states):
 def evaluate(graph: Graph, items: Iterable[Report]) -> list[Report]:
     """The row circuit:scenarios: one check per pin, {port, net, volts [lowest, highest], combinations, answered}."""
     return [
-        row(graph, item['id'], Judge(graph, item['scenarios']).checks(), scenarios=item['scenarios'], source=item['source'])
+        row(
+            graph,
+            item['id'],
+            Judge(graph, item['scenarios']).checks(),
+            scenarios=item['scenarios'],
+            source=item['source'],
+        )
         for item in items
     ]
 
@@ -752,7 +797,9 @@ def _beyond(graph, start, stop, first=None):
     way of this part."""
     ways = defaultdict(set)
     for e in graph.elements:
-        if e.kind in ('R', 'D', 'SW', 'MATE') and 'ports' not in (graph.device(e.ref)[1].props if e.kind != 'MATE' else {}):
+        if e.kind in ('R', 'D', 'SW', 'MATE') and 'ports' not in (
+            graph.device(e.ref)[1].props if e.kind != 'MATE' else {}
+        ):
             ways[e.a].add((e.b, graph.device(e.ref)[0]))
             ways[e.b].add((e.a, graph.device(e.ref)[0]))
     seen = {start}
@@ -785,5 +832,7 @@ def bypasses(graph: Graph, net: str, device: str) -> dict[str, list[str]]:
         if ref == device or graph.inert(ref) or (part is not None and part.kind == 'connector'):
             continue
         behind = _beyond(graph, net, (), ref) - {net}
-        found[ref] = sorted({p.name for p in pins if p.node in behind or (p.node == net and graph.device(p.ref)[0] == ref)})
+        found[ref] = sorted(
+            {p.name for p in pins if p.node in behind or (p.node == net and graph.device(p.ref)[0] == ref)}
+        )
     return found

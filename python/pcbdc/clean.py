@@ -91,7 +91,11 @@ def settings(project: Project) -> dict[str, Any]:
     for root in values['roots']:
         folder = (project.root / root).resolve()
         for source in (project.root, project.designs, project.assets, project.root / 'panels'):
-            if source.resolve().is_relative_to(folder) or folder.is_relative_to(source.resolve()) and source != project.root:
+            if (
+                source.resolve().is_relative_to(folder)
+                or folder.is_relative_to(source.resolve())
+                and source != project.root
+            ):
                 raise ValueError(f'pcbdc.toml [clean]: {root} holds or lies in project sources ({source})')
     return values
 
@@ -144,14 +148,19 @@ def opens(report: Mapping[str, Any]) -> dict[str, list]:
 
 def names(text: str, item: Item) -> bool:
     """Whether the text names the item as ROOT/NAME (runs/r1 is not named by runs/r10 or runs/r1-b)."""
-    return re.search(rf'(?<![\w.-]){re.escape(item.path.parent.name)}/{re.escape(item.path.name)}(?![\w-]|\.\w)', text) is not None
+    return (
+        re.search(rf'(?<![\w.-]){re.escape(item.path.parent.name)}/{re.escape(item.path.name)}(?![\w-]|\.\w)', text)
+        is not None
+    )
 
 
 def active_jobs(project: Project) -> list[str]:
     """The records (JSON text) of the bridge jobs that are queued, running, or of unknown state."""
     table = tomllib.loads((project.root / 'pcbdc.toml').read_text()).get('bridge', {})
     # Both queues: the variable may name another one than the project's own.
-    bridges = {Path(d).resolve() for d in (project.root / table.get('dir', '.bridge'), os.environ.get('PCBDC_BRIDGE_DIR')) if d}
+    bridges = {
+        Path(d).resolve() for d in (project.root / table.get('dir', '.bridge'), os.environ.get('PCBDC_BRIDGE_DIR')) if d
+    }
     texts = [p.read_text() for bridge in bridges for p in (bridge / 'queue').glob('*.json')]
     for job in (p for bridge in bridges for p in (bridge / 'jobs').glob('*/job.json')):
         # Every end state (finished, cancelled, rejected, ...) carries its time.
@@ -174,7 +183,9 @@ def tracked(folder: Path) -> set[str]:
 def mark_kept(project: Project, found: Sequence[Item], table: Mapping[str, Any], min_age_h: float) -> None:
     """Fill in `kept` of every item that something current uses."""
     by_root = {folder: tracked(folder) for folder in {i.path.parent for i in found}}
-    definitions = {p.stem: p.read_text() for p in sorted((project.root / 'panels').glob('*.py')) if p.stem != '__init__'}
+    definitions = {
+        p.stem: p.read_text() for p in sorted((project.root / 'panels').glob('*.py')) if p.stem != '__init__'
+    }
     table_file = project.root / 'panels' / 'boards.json'  # sources of the boards that definitions take by name
     sources = {f'panels/{name}.py': text for name, text in definitions.items()}
     if table_file.is_file():
@@ -308,10 +319,14 @@ def choose(found: Sequence[Item], paths: Sequence[str]) -> list[Item]:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog='pcbdc clean', description='List, or with --delete delete, generated directories nothing current uses.')
+    p = argparse.ArgumentParser(
+        prog='pcbdc clean', description='List, or with --delete delete, generated directories nothing current uses.'
+    )
     p.add_argument('paths', nargs='*', help='only these directories, recognised or not (default: every superseded one)')
     p.add_argument('--delete', action='store_true', help='delete them; without it nothing changes')
-    p.add_argument('--min-age', type=float, default=24.0, metavar='HOURS', help='keep what changed more recently (default 24)')
+    p.add_argument(
+        '--min-age', type=float, default=24.0, metavar='HOURS', help='keep what changed more recently (default 24)'
+    )
     a = p.parse_args(argv)
     project = Project.open()
     try:

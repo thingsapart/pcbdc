@@ -96,7 +96,9 @@ class RouteQualityTest(unittest.TestCase):
         short = route_quality(DESIGN, {'P': rail, 'S': [seg(0, 3, 4, 3, 0.2)]}, pads)
         self.assertEqual((short['score'], short['signal_excess_mm']), (0, 0))
         q = route_quality(DESIGN, {'P': rail, 'S': loop}, pads)
-        self.assertEqual((q['signals']['S']['detour'], q['signal_excess_mm'], q['score']), (4.0, 10, 10))  # 16 - 1.5 x 4
+        self.assertEqual(
+            (q['signals']['S']['detour'], q['signal_excess_mm'], q['score']), (4.0, 10, 10)
+        )  # 16 - 1.5 x 4
         self.assertEqual((q['worst'], q['worst_signal']), ('P', 'S'))
         rows = {r['id']: r for r in quality_rows(q)}
         self.assertEqual((rows['detour:signals']['status'], rows['detour:signals']['cls']), ('fail', 'soft'))
@@ -108,7 +110,9 @@ class RouteQualityTest(unittest.TestCase):
         pads = [pad('A', 'P', 0, 0), pad('B', 'P', 10, 0)]
         ok = {r['id']: r for r in quality_rows(measure([seg(0, 0, 10, 0)], pads))}
         self.assertEqual({k: r['status'] for k, r in ok.items()}, {'detour:P': 'pass', 'necks:P': 'pass'})
-        bad = {r['id']: r for r in quality_rows(measure([seg(0, 0, 0, 6), seg(0, 6, 10, 6, 0.4), seg(10, 6, 10, 0)], pads))}
+        bad = {
+            r['id']: r for r in quality_rows(measure([seg(0, 0, 0, 6), seg(0, 6, 10, 6, 0.4), seg(10, 6, 10, 0)], pads))
+        }
         self.assertEqual({k: r['status'] for k, r in bad.items()}, {'detour:P': 'fail', 'necks:P': 'fail'})
         self.assertTrue(all(r['cls'] == 'soft' for r in bad.values()))
         self.assertIn('detour 2.2', bad['detour:P']['reason'])
@@ -145,7 +149,13 @@ class LightTrackTest(unittest.TestCase):
 
     def test_what_is_not_clearly_light_counts(self):
         self.assertEqual(self.spared([seg(0, 0, 10, 0), seg(3, 0, 3, 4, 0.4)]), 0)  # a dangling stub
-        loop = [seg(0, 0, 10, 0), seg(4, 0, 4, 5, 0.4), seg(4, 5, 5, 5, 0.4), seg(5, 5, 6, 5, 0.4), seg(6, 5, 6, 0, 0.4)]
+        loop = [
+            seg(0, 0, 10, 0),
+            seg(4, 0, 4, 5, 0.4),
+            seg(4, 5, 5, 5, 0.4),
+            seg(5, 5, 6, 5, 0.4),
+            seg(6, 5, 6, 0, 0.4),
+        ]
         self.assertEqual(self.spared(loop), 0)
         # from the light pad on to a via without track on another layer: the net goes on in a plane
         plane = [seg(0, 0, 10, 0), seg(5, 0, 5, 5, 0.4), seg(5, 5, 8, 5, 0.4)]

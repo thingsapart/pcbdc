@@ -69,7 +69,6 @@ class Declaration(unittest.TestCase):
                      lambda b, n: b.net_class(n['SW'], 'switch_node', max_vias=1, reason='t'))  # fmt: skip
         self.assertIn('switch_node', NET_CLASS_KINDS)
 
-
     def test_survives_the_compilers_routing_classes(self):
         # The compiler writes routing roles to intent['net_classes'] (compiler.classify_nets); the classes declared
         # here live under their own key, so a board with a clock or a pair keeps them.

@@ -16,7 +16,7 @@ from pcbdc.engine import Database, DatabasePool
 from pcbdc.search import Action, Limits, Search
 from pcbdc.search.parameters import ParameterOptimizer
 from pcbdc.search.workers import EvaluatorPool
-from tests.support import requires_engine, requires_smac
+from tests.support import requires_engine, requires_psutil, requires_smac
 
 PROJECT = Path(__file__).resolve().parent / 'project'
 SPEC = dict(version=1, parameters={'weight': dict(type='float', bounds=[0.0, 1.0], default=0.5)})
@@ -49,6 +49,7 @@ def evaluate(r):
 
 
 @requires_engine
+@requires_psutil
 class ParallelContracts(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix='pcbdc-parallel-')

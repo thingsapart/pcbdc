@@ -21,8 +21,31 @@ LAYERS = {
     2: ('compiler', 'intent', 'circuit', 'library'),  # compile, checks without layout; reviewed part models
     3: ('engine',),  # engine
     4: ('check', 'kicad_worker', 'audits', 'power_audit', 'artifacts', 'views', 'pressure', 'marks'),  # results
-    5: ('flow', 'lowering', 'stages', 'ffc', 'replay', 'diagnose', 'export', 'orient', 'panel'),  # running a board, explaining, exporting
-    6: ('cli', '__main__', 'pcbdc', 'search', 'bridge', 'jlc', 'pick', 'easyeda', 'specs', 'handoff', 'sim', 'clean'),  # entry points and the optional groups
+    5: (
+        'flow',
+        'lowering',
+        'stages',
+        'ffc',
+        'replay',
+        'diagnose',
+        'export',
+        'orient',
+        'panel',
+    ),  # running a board, explaining, exporting
+    6: (
+        'cli',
+        '__main__',
+        'pcbdc',
+        'search',
+        'bridge',
+        'jlc',
+        'pick',
+        'easyeda',
+        'specs',
+        'handoff',
+        'sim',
+        'clean',
+    ),  # entry points and the optional groups
 }
 LAYER = {name: rank for rank, names in LAYERS.items() for name in names}
 
@@ -34,7 +57,7 @@ ALLOWED = [
     ('components', 'circuit', 'Integration.circuit: the circuit Spec inside a component definition'),
     ('pin_plan', 'circuit', 'apply: the circuit rows are refreshed after pin swaps'),
     ('intent', 'engine', 'relationship: the engine option passive_levers chooses default distances'),
-    ('flow', 'sim', "simulate_layout, measure_support_paths: analyses and datasheet needs on the routed copper"),
+    ('flow', 'sim', 'simulate_layout, measure_support_paths: analyses and datasheet needs on the routed copper'),
 ]
 
 

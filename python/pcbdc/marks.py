@@ -122,7 +122,9 @@ class Part:
         if self.body is not None:
             return self.body
         boxes = [b for _, b in self.pads]
-        return Box(min(b.x0 for b in boxes), min(b.y0 for b in boxes), max(b.x1 for b in boxes), max(b.y1 for b in boxes))
+        return Box(
+            min(b.x0 for b in boxes), min(b.y0 for b in boxes), max(b.x1 for b in boxes), max(b.y1 for b in boxes)
+        )
 
 
 def _natural(text: str) -> list:
@@ -140,7 +142,9 @@ def _turn(x: float, y: float, quarter: int) -> Tuple[float, float]:
     return x, y
 
 
-def needs_mark(pads: Sequence[Tuple[str, str, float, float, float, float]], roles: Optional[Dict[str, str]]) -> Tuple[bool, str]:
+def needs_mark(
+    pads: Sequence[Tuple[str, str, float, float, float, float]], roles: Optional[Dict[str, str]]
+) -> Tuple[bool, str]:
     """(mark?, why) for a footprint's pads in its own frame: (number, net, x, y, w, h). roles: {pin number: circuit
     role} of its circuit device, or None without one. False only when some turn maps the copper onto itself and
     every pad onto an equivalent pad (same number, same net, or the other end of an unordered pair)."""
@@ -185,7 +189,9 @@ class Mark:
     bar: Optional[Tuple[float, float, float, float]] = None  # the cathode bar inside the ring of a polarized part
 
 
-def place(part: Part, others: Sequence[Part], edge: Optional[Box], step: float = 0.05, reach: float = 3.0) -> Optional[Mark]:
+def place(
+    part: Part, others: Sequence[Part], edge: Optional[Box], step: float = 0.05, reach: float = 3.0
+) -> Optional[Mark]:
     """The mark of `part`, or None when no spot meets every constraint (module docstring)."""
     one = part.pad_one()
     if one is None:
@@ -205,7 +211,7 @@ def place(part: Part, others: Sequence[Part], edge: Optional[Box], step: float =
     def made(x, y, size):
         mark = Mark(part.ref, (x, y), size, fence(x, y, size, body))
         if part.extra.get('cathode') is not None and size.radius > 0:  # a bar across the ring, across the part's axis
-            ux, uy = (axis if axis else (x - body.centre[0], y - body.centre[1]))
+            ux, uy = axis if axis else (x - body.centre[0], y - body.centre[1])
             length = math.hypot(ux, uy) or 1.0
             px, py = -uy / length * size.radius * 0.7, ux / length * size.radius * 0.7
             mark.bar = (x - px, y - py, x + px, y + py)

@@ -44,7 +44,9 @@ class TheLaw(unittest.TestCase):
         self.assertEqual((f.time_to(4, 5, 3), f.time_to(0, 5, 6), f.time_to(0, 5, 5)), (0, math.inf, math.inf))
 
     def test_times_are_rounded_down(self):
-        self.assertEqual([said_time(t) for t in (1.3925e-3, 0.0299, 5e-5, 2, 0)], ['1.3 ms', '29 ms', '50 us', '2 s', '0 s'])
+        self.assertEqual(
+            [said_time(t) for t in (1.3925e-3, 0.0299, 5e-5, 2, 0)], ['1.3 ms', '29 ms', '50 us', '2 s', '0 s']
+        )
 
     def test_never_slower_than_the_network(self):
         """45 V through a diode and 1k to a node with 4k7 to ground, 10k on to the pin, 22k there to ground: integrated."""
@@ -75,9 +77,14 @@ class InTheRow(unittest.TestCase):
         row, pin = adc(board())
         self.assertEqual((row['status'], pin['volts'][1]), ('fail', round(45.4 / 11, 4)))
         start, end = 25.2 / 11, 45.4 / 11
-        self.assertAlmostEqual(pin['holds']['seconds'], TAU * math.log((end - start) / (end - 3.8)), delta=2e-6)  # 1.41 ms
+        self.assertAlmostEqual(
+            pin['holds']['seconds'], TAU * math.log((end - start) / (end - 3.8)), delta=2e-6
+        )  # 1.41 ms
         self.assertEqual(pin['holds']['states'], dict(pack='surge', board='on'))
-        self.assertIn('C4 keeps it below 3.8 V for the first 1.4 ms of pack surge, board on: if that is over sooner', row['reason'])
+        self.assertIn(
+            'C4 keeps it below 3.8 V for the first 1.4 ms of pack surge, board on: if that is over sooner',
+            row['reason'],
+        )
 
     def test_a_short_event_passes_and_a_long_one_does_not(self):
         row, pin = adc(board(lasts=50e-6))
@@ -103,7 +110,11 @@ class InTheRow(unittest.TestCase):
 
     def test_two_events_may_follow_each_other(self):
         def both(seconds):
-            parts = (('C4', CAP, ('SENSE', 'GND')), ('J3', None, ('AUX', 'GND')), ('R3', resistor(1, 2, ohms=100e3), ('AUX', 'SENSE')))
+            parts = (
+                ('C4', CAP, ('SENSE', 'GND')),
+                ('J3', None, ('AUX', 'GND')),
+                ('R3', resistor(1, 2, ohms=100e3), ('AUX', 'SENSE')),
+            )
             b, _, s = sensing(adc=PIN, parts=parts)
             pack_ = dict(normal=(6.6, 25.2), surge=45.4)
             s.outside('J1.1', 'pack', reason='t', lasts_s=dict(surge=seconds), **pack_)
@@ -119,10 +130,14 @@ class InTheRow(unittest.TestCase):
         row, _ = adc(board(cap=capacitor(1, 2, farads=100e-9), lasts=50e-6))
         self.assertEqual(row['status'], 'unverified')
         self.assertIn('C4 decides how fast the pin follows: state tol=', row['reason'])
-        self.assertIn('C4 (tol= not stated) keeps it below', adc(board(cap=capacitor(1, 2, farads=100e-9)))[0]['reason'])
+        self.assertIn(
+            'C4 (tol= not stated) keeps it below', adc(board(cap=capacitor(1, 2, farads=100e-9)))[0]['reason']
+        )
 
     def test_a_missing_limit_is_asked_for_at_the_volts_reached(self):
-        limits = dict(leak_ua=0.0, abs_min=-0.5, abs_max_unpowered=4.0)  # 2.4 V is below the 3.3 V supply: no limit needed
+        limits = dict(
+            leak_ua=0.0, abs_min=-0.5, abs_max_unpowered=4.0
+        )  # 2.4 V is below the 3.3 V supply: no limit needed
         self.assertEqual(adc(board(adc=limits, lasts=50e-6))[0]['status'], 'pass')
         self.assertIn('abs_max=', adc(board(adc=limits, lasts=5e-3))[0]['reason'])
 
@@ -138,7 +153,9 @@ class InTheRow(unittest.TestCase):
     def test_nowhere_to_start_from(self):
         row, _ = adc(board(lasts=50e-6, surge=45.4))
         self.assertEqual(row['status'], 'fail')
-        self.assertIn('lasts_s does not help: the other states of pack do not say where U1.adc starts from', row['reason'])
+        self.assertIn(
+            'lasts_s does not help: the other states of pack do not say where U1.adc starts from', row['reason']
+        )
 
     def test_what_cannot_be_declared(self):
         for lasts in (dict(surge=0), dict(surge='1 ms'), dict(burst=1e-3), dict(absent=1e-3)):
@@ -151,7 +168,14 @@ class InTheRow(unittest.TestCase):
 
     def test_mutations(self):
         build = lambda: board(lasts=50e-6)  # noqa: E731
-        flips(self, build, remodel('C4', capacitor(1, 2, farads=1e-9, tol=0.1)), ROW, to='fail', says=['U1.adc', 'pack surge'])
+        flips(
+            self,
+            build,
+            remodel('C4', capacitor(1, 2, farads=1e-9, tol=0.1)),
+            ROW,
+            to='fail',
+            says=['U1.adc', 'pack surge'],
+        )
 
 
 class NothingToRelyOn(unittest.TestCase):
@@ -165,7 +189,9 @@ class NothingToRelyOn(unittest.TestCase):
     def test_a_second_capacitor_goes_on_feeding_the_pin(self):
         bulk = ('C5', capacitor(1, 2, farads=10e-6, tol=0.2), ('VP', 'GND'))
         self.fails('C5 behind the resistors stays charged after the event', bulk, before_diode=False)
-        self.assertEqual(adc(board(bulk, lasts=50e-6))[0]['status'], 'pass')  # ahead of the diode the pin is not behind it
+        self.assertEqual(
+            adc(board(bulk, lasts=50e-6))[0]['status'], 'pass'
+        )  # ahead of the diode the pin is not behind it
 
     def test_other_ways_into_the_pin(self):
         self.fails('no capacitor to ground is at SENSE', cap=None)

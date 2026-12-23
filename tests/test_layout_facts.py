@@ -52,7 +52,9 @@ def design(b, **more):
 def pad(name, x, y, size=0.6):
     ref, _, number = name.partition('.')
     half = size / 2
-    return dict(id=name, ref=ref, pad=number, at=nm(x, y), drill=0, layers=[0], box=nm(x - half, y - half, x + half, y + half))
+    return dict(
+        id=name, ref=ref, pad=number, at=nm(x, y), drill=0, layers=[0], box=nm(x - half, y - half, x + half, y + half)
+    )
 
 
 def track(id, *points, width=0.2, layer=0):
@@ -88,7 +90,9 @@ class SenseTap(unittest.TestCase):
                             (track('s', (0, 0), (0, 4), (10, 4)), 'U2.1')):  # fmt: skip
             row = tapped([*POWER, *tracks])
             self.assertEqual((row['status'], row['reaches']), ('fail', [met]))
-        self.assertIn('joins VOUT before C1.1: without the copper within 0.5 mm of that pad it still reaches U2.1', row['scope'])
+        self.assertIn(
+            'joins VOUT before C1.1: without the copper within 0.5 mm of that pad it still reaches U2.1', row['scope']
+        )
 
     def test_a_pour_or_a_via_on_the_way_counts(self):
         pour = dict(id='z', layer=0, pieces=[([tuple(nm(*p)) for p in ((4, -4), (12, -4), (12, 6), (4, 6))], [])])
@@ -99,7 +103,9 @@ class SenseTap(unittest.TestCase):
         vias = [via('v', 0, -3), via('w', 10, -3)]
         self.assertEqual(tapped([*POWER, *below], vias)['status'], 'pass')
         bridge = track('d', (5, -3), (5, 0), layer=3)
-        self.assertEqual(tapped([*POWER, *below, *bridge], [*vias, via('x', 5, 0)], contacts=[['L1.2', 'x']])['status'], 'fail')
+        self.assertEqual(
+            tapped([*POWER, *below, *bridge], [*vias, via('x', 5, 0)], contacts=[['L1.2', 'x']])['status'], 'fail'
+        )
 
     def test_what_belongs_to_the_sense_line(self):
         pads = [*PADS, pad('R1.1', 0, -3)]
@@ -111,7 +117,12 @@ class SenseTap(unittest.TestCase):
         self.assertIn('not joined to C1.1', tapped(POWER)['scope'])
         self.assertEqual(tapped([], pads=PADS[1:])['status'], 'unverified')
         b, _ = board(U1={'5': 'VOUT', '6': 'GND'}, C1={'1': 'VOUT', '2': None})
-        for pin, at, kw in (('U1.5', 'U1.6', {}), ('U1.5', 'C1.2', {}), ('U1.5', 'U1.5', {}), ('U1.5', 'C1.1', dict(within_mm=0))):
+        for pin, at, kw in (
+            ('U1.5', 'U1.6', {}),
+            ('U1.5', 'C1.2', {}),
+            ('U1.5', 'U1.5', {}),
+            ('U1.5', 'C1.1', dict(within_mm=0)),
+        ):
             with self.assertRaises(DesignError):
                 b.sense_tap(pin, at, reason='t', **kw)
 
@@ -120,7 +131,13 @@ class SenseTap(unittest.TestCase):
 
 
 class NetKeepout(unittest.TestCase):
-    REGION = dict(id='net-keepout:U1', points=[tuple(nm(*p)) for p in ((3, 8), (7, 8), (7, 12), (3, 12))], layers=[0, 1], filled={}, pads=[])
+    REGION = dict(
+        id='net-keepout:U1',
+        points=[tuple(nm(*p)) for p in ((3, 8), (7, 8), (7, 12), (3, 12))],
+        layers=[0, 1],
+        filled={},
+        pads=[],
+    )
 
     def audit(self, tracks=(), vias=(), **region):
         b, _ = board(U1={'1': 'GND'}, J1={'1': 'VBAT', '2': 'SW'})
@@ -131,7 +148,9 @@ class NetKeepout(unittest.TestCase):
         return row
 
     def test_a_track_across_beside_and_on_another_layer(self):
-        self.assertEqual(self.audit([((0, 10), (10, 10), 1, 0)])['inside']['VBAT']['tracks'], 1)  # passes, no end inside
+        self.assertEqual(
+            self.audit([((0, 10), (10, 10), 1, 0)])['inside']['VBAT']['tracks'], 1
+        )  # passes, no end inside
         self.assertIn('VBAT with 1 tracks', self.audit([((0, 7.8), (10, 7.8), 1, 0)])['scope'])  # its edge reaches in
         self.assertEqual(self.audit([((0, 7.5), (10, 7.5), 1, 0), ((0, 10), (10, 10), 1, 3)])['status'], 'pass')
 
@@ -230,7 +249,9 @@ class PasteVias(unittest.TestCase):
     def test_a_stated_treatment_passes_and_goes_into_the_order(self):
         _, (row,), b = self.rows((-1.1, 0, 1.1), 'filled-capped')
         self.assertEqual(row['status'], 'pass')
-        self.assertIn('filled and capped (via-in-pad process, IPC-4761 type VII): U1 pad 81', order_instructions(design(b))[0])
+        self.assertIn(
+            'filled and capped (via-in-pad process, IPC-4761 type VII): U1 pad 81', order_instructions(design(b))[0]
+        )
         self.assertEqual(order_instructions(design(self.rows((0,))[2])), [])
         with self.assertRaisesRegex(DesignError, 'filled-capped'):
             b.allow_via_in_pad('U1', [81], treatment='tented')
@@ -257,7 +278,9 @@ class CapacityByMode(unittest.TestCase):
 
     def test_a_board_that_draws_too_much_before_enumeration(self):
         usb = {'before': 0.1, 'enumerated': 0.5}
-        self.assertEqual(self.margins(usb, {'before': 0.2, 'enumerated': 0.2})[:2], ('fail', {'before': -100.0, 'enumerated': 60.0}))
+        self.assertEqual(
+            self.margins(usb, {'before': 0.2, 'enumerated': 0.2})[:2], ('fail', {'before': -100.0, 'enumerated': 60.0})
+        )
         self.assertEqual(self.margins(0.5, {'before': 0.2, 'enumerated': 0.2})[0], 'pass')  # what one figure hid
         self.assertEqual(self.margins(usb, 0.2)[1], {'before': -100.0, 'enumerated': 60.0})  # loads that name no mode
 

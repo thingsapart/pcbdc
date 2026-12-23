@@ -149,7 +149,10 @@ def quality_main(argv: Sequence[str] | None = None) -> int:
             if not args.json:
                 lines = quality_lines([dict(r, quality=quality_facts(r['quality'])) for r in rows])
                 print('\n'.join([f'{run.name} {name}:', *lines]))
-                print('Ranked by score: ' + ' '.join(f's{r["seed"]}' for r in sorted(rows, key=lambda r: r['quality']['score'])))
+                print(
+                    'Ranked by score: '
+                    + ' '.join(f's{r["seed"]}' for r in sorted(rows, key=lambda r: r['quality']['score']))
+                )
                 for r in rows if args.nets else []:
                     for net, q in r['quality']['nets'].items():
                         print(f's{r["seed"]} {net}: length {q["length_mm"]:.1f} mm, reference {q["reference_mm"]:.1f} mm, '
@@ -420,7 +423,7 @@ def critical_nets(case: Mapping[str, Any]) -> list[Report]:
         if r.get('check') not in ('net-class', 'signal-path'):
             continue
         e = r.get('evidence') or {}
-        said = (f'{e["length_nm"] / 1e6:.1f} mm, {e["vias"]} vias' if 'length_nm' in e else 'not measured')
+        said = f'{e["length_nm"] / 1e6:.1f} mm, {e["vias"]} vias' if 'length_nm' in e else 'not measured'
         out.append(dict(net=e.get('net') or r['id'].partition(':')[2], kind=e.get('kind') or ('path' if r['check'] == 'signal-path' else ''),
                         status=r['status'],
                         cls=r.get('cls'), text=said))  # fmt: skip
@@ -436,8 +439,11 @@ def critical_net_lines(seeds: Sequence[Mapping[str, Any]]) -> list[str]:
     if not nets:
         return []
     shown = [s['seed'] for s in seeds if s.get('critical_nets')]
-    lines = ['Critical nets (measured copper: verdict) [check]:',
-             '| Net | Kind | ' + ' | '.join(f's{k}' for k in shown) + ' |', '|---|---|' + '---|' * len(shown)]
+    lines = [
+        'Critical nets (measured copper: verdict) [check]:',
+        '| Net | Kind | ' + ' | '.join(f's{k}' for k in shown) + ' |',
+        '|---|---|' + '---|' * len(shown),
+    ]
     for net, n in nets.items():
         cells = [f'{n["seeds"][k]["text"]}: {n["seeds"][k]["status"]}' if k in n['seeds'] else '-' for k in shown]
         lines.append(f'| {net} | {n["kind"]} | ' + ' | '.join(cells) + ' |')

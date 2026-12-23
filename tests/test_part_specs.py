@@ -26,8 +26,14 @@ def part(lcsc, mpn, package, subcategory, price, attributes, stock=5000):
 
 
 CATALOGUE = [
-    part(221841, 'PCM12SMTR', 'SMD', 'Slide Switches', 0.5, {'Circuit': 'SPDT', 'Voltage Rating': '6V',
-                                                              'Current Rating': '300mA'}),  # fmt: skip
+    part(
+        221841,
+        'PCM12SMTR',
+        'SMD',
+        'Slide Switches',
+        0.5,
+        {'Circuit': 'SPDT', 'Voltage Rating': '6V', 'Current Rating': '300mA'},
+    ),  # fmt: skip
     part(221842, 'SS-12D00', 'SMD', 'Slide Switches', 0.1, {'Circuit': 'SPDT', 'Voltage Rating': '12V'}),
     part(221843, 'SS-12D01', 'SMD', 'Slide Switches', 0.12, {'Circuit': 'SPDT', 'Current Rating': '500mA'}),
     part(999001, 'PCM12-MARKER', 'SMD', 'Wire Markers', 3.9, {'Color': 'white'}),  # sold beside the switch
@@ -167,7 +173,6 @@ class Receipt(unittest.TestCase):
         self.assertEqual(specs.receipt_state(plain, 'plain', None, root)['state'], 'none')
 
 
-
 class Check(unittest.TestCase):
     """`pcbdc check` reads the receipt: missing is said and passes, a current failing card fails the board."""
 
@@ -183,10 +188,12 @@ class Check(unittest.TestCase):
         (root / 'pcbdc.toml').write_text('[project]\nname = "cards"\nboards = "boards"\n')
         (root / 'boards' / 'cards.py').write_text(
             'import sys\nsys.path.insert(0, %r)\nfrom tests.test_part_specs import board\n\n\n'
-            'def build():\n    return board(sw="C999001")\n' % str(Path(__file__).resolve().parents[1]))
+            'def build():\n    return board(sw="C999001")\n' % str(Path(__file__).resolve().parents[1])
+        )
         saved = dict(os.environ)
         os.environ['PCBDC_PROJECT'] = str(root)
         try:
+
             def run():
                 out = io.StringIO()
                 with redirect_stdout(out):

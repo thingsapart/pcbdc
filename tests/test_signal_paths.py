@@ -154,7 +154,9 @@ class Measurement(unittest.TestCase):
         self.assertEqual(loose_ends([seg(0, 0, 5, 0), seg(5, 0, 5, 3, layer=3)], [], p),
                          [(5 * MM, 0, 0), (5 * MM, 0, 3), (5 * MM, 3 * MM, 3)])  # fmt: skip
         # a T junction in the middle of a track, and a round end that only just overlaps the pad
-        self.assertEqual(loose_ends([seg(-3, 0, 3, 0), seg(0, 0.35, 0, 3)], [(-3 * MM, 0), (3 * MM, 0), (0, 3 * MM)], p), [])
+        self.assertEqual(
+            loose_ends([seg(-3, 0, 3, 0), seg(0, 0.35, 0, 3)], [(-3 * MM, 0), (3 * MM, 0), (0, 3 * MM)], p), []
+        )
 
 
 class Verdict(unittest.TestCase):
@@ -189,7 +191,9 @@ class Coverage(unittest.TestCase):
     def test_every_chip_pin_a_contact_reaches_is_exposed(self):
         b, n = usb()
         line = self.areas(b)['exposed']
-        self.assertEqual((line['covered'], line['total'], line['status']), (0, 3, 'unchecked'))  # two of them through R1, R2
+        self.assertEqual(
+            (line['covered'], line['total'], line['status']), (0, 3, 'unchecked')
+        )  # two of them through R1, R2
         b.expect.levels(n['SENSE'], v_max=3.3)  # volts somebody typed in are no answer
         self.assertEqual(self.areas(b)['exposed']['status'], 'unchecked')
 

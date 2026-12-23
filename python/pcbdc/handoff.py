@@ -101,9 +101,7 @@ def fault_item(requirements: Sequence[Mapping[str, Any]]) -> Report | None:
 # ---- Part 2: building a pack ----
 
 
-def pack(
-    source: Path | str, output: Path | str, *, renders: bool = True, project: Path | str | None = None
-) -> Report:
+def pack(source: Path | str, output: Path | str, *, renders: bool = True, project: Path | str | None = None) -> Report:
     """Write the hand-off of the saved board at `source` (a seed directory, its final/ or a .kicad_pcb) to `output`
     and return its manifest. Raises ExportError when there is no saved board with a stored check."""
     board, check_path = locate(source)
@@ -129,7 +127,7 @@ def pack(
     name, state, said = _cards(board, project)
     items.append(card_item(state, said))
     items += _parts(out / 'parts', name, project)
-    made, cli = (render(board, out / 'renders') if renders else ([], None))
+    made, cli = render(board, out / 'renders') if renders else ([], None)
     failed = [m for m in made if 'error' in m]
     items.append(item('renders', renders and bool(made) and not failed,
                       'not made (--no-renders)' if not renders else
@@ -302,7 +300,11 @@ def _verify_models(board):
     outside = [n for n in names if n not in own and not KICAD_MODELS.match(n)]
     if outside:
         return item('3D models', False, f'paths of one machine: {_few(outside)}', blocks=False)
-    said = f'{lost} of {len(own)} project models left out: only the 3D view of KiCad misses them' if lost else 'none missing'
+    said = (
+        f'{lost} of {len(own)} project models left out: only the 3D view of KiCad misses them'
+        if lost
+        else 'none missing'
+    )
     return item('3D models', True, said)
 
 
@@ -449,8 +451,9 @@ def readme(name: str, manifest: Mapping[str, Any]) -> str:
 
 def main(argv: Sequence[str] | None = None, prog: str = 'python -m pcbdc.handoff') -> int:
     parser = argparse.ArgumentParser(prog=prog, description='write the hand-off of a routed board')
-    parser.add_argument('source', help='a seed directory, its final/ directory or a saved .kicad_pcb; with --verify a '
-                        'finished package')
+    parser.add_argument(
+        'source', help='a seed directory, its final/ directory or a saved .kicad_pcb; with --verify a finished package'
+    )
     parser.add_argument('-o', '--output', help='a new directory (default: handoff/<board>-<check sha>)')
     parser.add_argument('--no-renders', action='store_true', help='skip kicad-cli renders (the pack is incomplete)')
     parser.add_argument('--verify', action='store_true', help='judge the directory SOURCE as the next person finds it: '
@@ -470,7 +473,6 @@ def main(argv: Sequence[str] | None = None, prog: str = 'python -m pcbdc.handoff
         if not i['ok']:
             print(f'  {"blocks" if i["blocks"] else "note"} {i["item"]}: {i["said"]}')
     return 0 if manifest['status'] == 'complete' else 1
-
 
 
 def _print_verified(source: str, prog: str) -> int:

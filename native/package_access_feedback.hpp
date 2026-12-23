@@ -40,7 +40,8 @@ inline std::string feedback(Candidate &c,const uint32_t *pads,size_t count,
     for(auto pad:scope) {if(!first)out << ',';first=false;out << pad;}
     out << "],\"generated_blocker_hits\":[";first=true;
     for(auto [pad,hits]:blocked) {
-      if(!first)out << ',';first=false;
+      if(!first)out << ',';
+      first=false;
       out << "{\"pad\":" << pad << ",\"exact_rejections\":" << hits << '}';
     }
     out << "],\"scope_basis\":\"exact candidate rejection against current C ownership; one local pair plus shared witness dependencies\""

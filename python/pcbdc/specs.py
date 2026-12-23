@@ -245,4 +245,3 @@ def _print(name: str, found: Report, path: Path) -> None:
         if row.get('price'):
             print(f'    price note: {row["price"]["said"]}')
     print(f'-> {path}')
-

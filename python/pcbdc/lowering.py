@@ -217,7 +217,8 @@ def corridor_halos(design: DesignSource, light: Collection[int] = ()) -> list[tu
             (
                 nets[n]['preferred_width_nm'] + 2 * nets[n]['clearance_nm']
                 for p in pads
-                if p not in light and (n := design['pads'][p]['net']) >= 0
+                if p not in light
+                and (n := design['pads'][p]['net']) >= 0
                 and nets[n].get('preferred_width_nm', 0) > nets[n].get('width_nm', 0)
             ),
             default=0,
@@ -383,9 +384,7 @@ def cell_exits(design: DesignSource, pads: Array[engine.Point]) -> str:
     )
 
 
-def lay_cell_copper(
-    candidate: Candidate, design: DesignSource, *, seed: int = 0, fresh: bool = False
-) -> Report | None:
+def lay_cell_copper(candidate: Candidate, design: DesignSource, *, seed: int = 0, fresh: bool = False) -> Report | None:
     """Lay the cells' declared copper on a placed, still unrouted candidate, before any routing: the cells'
     connections exist first and the router works around them. Sets the cell exits for the stages that
     follow. `fresh` drops what was laid before, for a candidate whose parts have moved since: the engine keeps the

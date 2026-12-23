@@ -325,7 +325,11 @@ def _coverage(
         _line('source_states', *outside.source_states(intent)),
         _line('bypasses', *outside.bypasses(intent)),
         _line('clamps', *outside.clamps(intent)),
-        _line('ground_pads', _ground_pads(modelled, parts, planes), {item['pin'] for item in intent.get('plane_paths', ())}),
+        _line(
+            'ground_pads',
+            _ground_pads(modelled, parts, planes),
+            {item['pin'] for item in intent.get('plane_paths', ())},
+        ),
     ]
 
 
@@ -419,7 +423,9 @@ class _Outside:
         made -= {self._net(contact) for source in self.sources for contact in source['contacts']}
         self.pins = sorted({pin for graph in self.graphs for pin in outside_pins(graph, made)})
         self.answered = {check['port'] for check in pin_checks(rows) if check['answered']}
-        self.relied = {ref for r in rows if r['id'] == SCENARIOS for c in r['evidence']['checks'] for ref in c.get('clamps', ())}
+        self.relied = {
+            ref for r in rows if r['id'] == SCENARIOS for c in r['evidence']['checks'] for ref in c.get('clamps', ())
+        }
 
     def _net(self, pin):
         return next((end['node'] for end in (graph.pin(pin) for graph in self.graphs) if end.get('node')), None)
@@ -455,7 +461,9 @@ class _Outside:
 
     def clamps(self, intent):
         items = [i['params'] for i in intent.get('circuit_contracts', ()) if i['contract'] == 'clamp_rating']
-        return [p['device'] for p in items], {p['device'] for p in items if p.get('protects') or p['device'] in self.relied}
+        return [p['device'] for p in items], {
+            p['device'] for p in items if p.get('protects') or p['device'] in self.relied
+        }
 
 
 def _plane_nets(board):

@@ -255,7 +255,9 @@ def add_pad1_marks(job: SimpleNamespace) -> None:
         boxes = [box(i.GetBoundingBox()) for i in items]
         if not boxes:
             return None
-        return marks.Box(min(b.x0 for b in boxes), min(b.y0 for b in boxes), max(b.x1 for b in boxes), max(b.y1 for b in boxes))
+        return marks.Box(
+            min(b.x0 for b in boxes), min(b.y0 for b in boxes), max(b.x1 for b in boxes), max(b.y1 for b in boxes)
+        )
 
     components = {c['reference']: c for c in design['components']}
     parts, footprints = [], {}
@@ -384,9 +386,13 @@ def panel_outline(request: Mapping[str, Any]) -> Report:
         index[i] = len(index)
         chain = apart.Outline(i)
         b = chain.BBox()
-        pieces.append(dict(area_mm2=abs(chain.Area()) / nm / nm, bbox=[b.GetX() / nm, b.GetY() / nm,
-                           (b.GetX() + b.GetWidth()) / nm, (b.GetY() + b.GetHeight()) / nm],
-                           outline=[[chain.CPoint(j).x / nm, chain.CPoint(j).y / nm] for j in range(chain.PointCount())]))
+        pieces.append(
+            dict(
+                area_mm2=abs(chain.Area()) / nm / nm,
+                bbox=[b.GetX() / nm, b.GetY() / nm, (b.GetX() + b.GetWidth()) / nm, (b.GetY() + b.GetHeight()) / nm],
+                outline=[[chain.CPoint(j).x / nm, chain.CPoint(j).y / nm] for j in range(chain.PointCount())],
+            )
+        )
     where = [index.get(next((i for i in range(apart.OutlineCount()) if apart.Contains(q, i)), -1), -1) for q in probes]
     loops = []
     for i in range(material.OutlineCount()):
@@ -398,7 +404,12 @@ def panel_outline(request: Mapping[str, Any]) -> Report:
         apart=pieces,
         probes=where,
         pieces=material.OutlineCount(),
-        bbox=[box.GetX() / nm, box.GetY() / nm, (box.GetX() + box.GetWidth()) / nm, (box.GetY() + box.GetHeight()) / nm],
+        bbox=[
+            box.GetX() / nm,
+            box.GetY() / nm,
+            (box.GetX() + box.GetWidth()) / nm,
+            (box.GetY() + box.GetHeight()) / nm,
+        ],
     )
 
 
@@ -1174,7 +1185,9 @@ def all_vias(board: pcb.BOARD) -> dict[str, list[Report]]:
                 width = item.GetWidth(pcb.F_Cu)
             except TypeError:  # KiCad 8 has one width for all layers
                 width = item.GetWidth()
-            found.setdefault(item.GetNetname(), []).append(dict(at=[at.x, at.y], diameter=width, drill=item.GetDrillValue()))
+            found.setdefault(item.GetNetname(), []).append(
+                dict(at=[at.x, at.y], diameter=width, drill=item.GetDrillValue())
+            )
     return found
 
 
@@ -1195,7 +1208,10 @@ def net_regions(board: pcb.BOARD, design: Design) -> list[Report]:
                 continue
             at, a, flip = foot.GetPosition(), math.radians(foot.GetOrientationDegrees()), -1 if foot.IsFlipped() else 1
             points = [
-                (round(at.x + math.cos(a) * x + math.sin(a) * y * flip), round(at.y - math.sin(a) * x + math.cos(a) * y * flip))
+                (
+                    round(at.x + math.cos(a) * x + math.sin(a) * y * flip),
+                    round(at.y - math.sin(a) * x + math.cos(a) * y * flip),
+                )
                 for x, y in points
             ]
         nets = {names[i] for i in region['nets']}

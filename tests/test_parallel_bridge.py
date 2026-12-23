@@ -12,7 +12,7 @@ from pathlib import Path
 
 from tests import test_bridge_children as child_contracts
 from tests.test_parallel_evaluation import HANDLER
-from tests.support import requires_engine
+from tests.support import requires_engine, requires_psutil
 
 PARENT = """import sys
 from pathlib import Path
@@ -30,6 +30,7 @@ s.run(lambda a,b,c,d,i:Action('fresh',dict(index=i,hang=sys.argv[1]=='cancel')),
 
 
 @requires_engine
+@requires_psutil
 class ParallelBridgeContracts(unittest.TestCase):
     setUp = child_contracts.ChildJobContracts.setUp
     tearDown = child_contracts.ChildJobContracts.tearDown

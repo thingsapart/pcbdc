@@ -246,16 +246,24 @@ def align(board: Sequence[Pad], house: Sequence[Pad]) -> Report:
     )  # fmt: skip
     if best['agree'] < 2 or best['agree'] < 0.8 * best['common']:
         reason = 'pad numbers do not identify the orientation'
-        copper = [f['rotation_deg'] for f in (_fit(board, house, d, by_numbers=False) for d in ROTATIONS) if f['coverage'] >= 0.999]
+        copper = [
+            f['rotation_deg']
+            for f in (_fit(board, house, d, by_numbers=False) for d in ROTATIONS)
+            if f['coverage'] >= 0.999
+        ]
         if copper:
             reason += ' (the copper fits at ' + ', '.join(map(str, copper))
             reason += ' degrees: another numbering of the same pads; confirm by hand)'
         return dict(result, status='unresolved', reason=reason)
     if best['coverage'] < 0.999:
-        return dict(result, status='unresolved', reason=f'only {best["coverage"]:.0%} of the house pads land on board copper')
+        return dict(
+            result, status='unresolved', reason=f'only {best["coverage"]:.0%} of the house pads land on board copper'
+        )
     rivals = [f for f in fits[1:] if f['agree'] == best['agree'] and f['coverage'] >= 0.999]
     if rivals:
-        return dict(result, status='unresolved', reason='equally good at ' + ', '.join(str(f['rotation_deg']) for f in rivals))
+        return dict(
+            result, status='unresolved', reason='equally good at ' + ', '.join(str(f['rotation_deg']) for f in rivals)
+        )
     return dict(result, status='solved')
 
 
@@ -357,7 +365,9 @@ def orient(design: Mapping[str, Any], data: Report, selections=None, refresh=Fal
             row = dict(status='unresolved', reason='the house has no footprint of this part; confirm by hand')
         else:
             title, pads = house_pads(record)
-            row = dict(align(design_pads(design, refs[0]), pads), house_package=title, house_sha256=house_digest(record))
+            row = dict(
+                align(design_pads(design, refs[0]), pads), house_package=title, house_sha256=house_digest(record)
+            )
         row.update(lcsc=code, footprint=footprint, solver=SOLVER, measured_on=f'{design["name"]}:{refs[0]}',
                    measured_at=datetime.now(timezone.utc).isoformat(timespec='seconds'))  # fmt: skip
         data['records'][k] = row
@@ -377,8 +387,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     """`pcbdc parts orient`: measure or confirm the house orientation of the assembled parts of boards."""
     p = argparse.ArgumentParser(prog='pcbdc parts orient', description=__doc__.split('\n\n')[0])
     p.add_argument('boards', nargs='*', help='seed directory, routed .kicad_pcb, bundle directory or design.json')
-    p.add_argument('--orientations', type=Path, help='the orientations file (default: the project\'s)')
-    p.add_argument('--selections', type=Path, help='the selection database (default: the project\'s, if any)')
+    p.add_argument('--orientations', type=Path, help="the orientations file (default: the project's)")
+    p.add_argument('--selections', type=Path, help="the selection database (default: the project's, if any)")
     p.add_argument('--refresh', action='store_true', help='fetch the house footprints again and re-measure')
     p.add_argument('--confirm', action='append', default=[], metavar='CODE|FOOTPRINT=DEG[,DX,DY]')
     p.add_argument('--note', help='why the confirmation is right (required with --confirm)')

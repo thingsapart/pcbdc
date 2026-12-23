@@ -1216,8 +1216,8 @@ struct Evaluator {
     if (flags & PCBDC_ROUTE_NO_CACHE)
       for (auto &page : geometry.pages) {
         page = std::make_shared<Page>(*page);
-        std::atomic_store(&page->spatial,
-                          std::shared_ptr<const SpatialIndex>());
+        store_spatial(&page->spatial,
+                      std::shared_ptr<const SpatialIndex>());
       }
     auto d = c.db->design;
     for (auto m : protected_access_copper(c))
